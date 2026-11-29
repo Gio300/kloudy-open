@@ -1,0 +1,11 @@
+{
+  "phase": "publish-returned",
+  "publisher": "patternaftererror",
+  "package": "kloudy",
+  "version": "1.0.4",
+  "sha256": "79b740552b8545a4cf15fb941dff8d57de4d28d5004fddba6b6b04d40308ba77",
+  "integrity": "sha512-nOmzmdgvoRu51Cx17Vb+Cr5pKb5GpvzH3ttWGqwZaNBpsXlhuiqiqoFW2N1dZ/dqBHsn+Jeiv+VjlaQi9iykvA==",
+  "previousLatest": "1.0.3",
+  "packedFiles": 63,
+  "writeAccessVerified": true
+}
