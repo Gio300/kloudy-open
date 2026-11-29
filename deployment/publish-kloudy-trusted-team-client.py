@@ -11,11 +11,11 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 CLIENT=ROOT
 # Immutable authored product commit; later commits may contain only release evidence.
-CLIENT_HEAD='13f282de237cd5390afb2670109e6348cc1e513d'
+CLIENT_HEAD='dddfe47a75885b3f398bfcee386cbe79f8ed291a'
 INVENTORY=Path(__file__).with_name('trusted-team-npm-inventory.json')
-INVENTORY_SHA='b61071725552a0cc7f443ff7eb72711364298b578f12347ff53e2cc64f0e57d7'
+INVENTORY_SHA='9dad28495dff763085cbd8c0593cb01dabdf731a5191dd7b34c5a01ed595c06b'
 ARTIFACT=CLIENT/'kloudy-1.0.6.tgz'
-SHA='2d5145d133fbd55d421dc425fc52ae9723c37a1fc4635ce60e42bd7c5ebd89ff'
+SHA='d504d107b15dee8272357e55abb93f5f5f69de999d1c7afc0101f261ed88af10'
 PREVIOUS_INTEGRITY='sha512-uG9pd/23eI6GnYFn3vHrQhPN9IFH9EHNOpfcjFheeuM1fF6+k9P29qs+ocIDHyxQDL/6ezWRpJX5Lpm1zemmwA=='
 OWNER='patternaftererror'
 REGISTRY='https://registry.npmjs.org'
@@ -81,7 +81,7 @@ def run(phase):
     meta=public('https://kloudy.ai/.well-known/oauth-authorization-server')
     require(meta.get('device_authorization_endpoint')=='https://kloudy.ai/api/auth/mcp/device','Device account host is not live')
     require('kloudy:device' in meta.get('scopes_supported',[]),'Trusted-device scope is not live')
-    owner_meta=public('https://kloudy.ai/.well-known/oauth-protected-resource/api/account/device')
+    owner_meta=public('https://kloudy.ai/api/account/device/metadata')
     require(owner_meta and owner_meta.get('resource')=='https://kloudy.ai/api/account/device' and owner_meta.get('authorization_servers')==['https://kloudy.ai'] and owner_meta.get('scopes_supported')==['kloudy:device'],'Trusted-device protected resource is not live')
     require_pairing_host()
     existing=public(REGISTRY+'/kloudy/1.0.6')

@@ -12,8 +12,8 @@
     "sha256": "975ea6b9778b10d6d9abf7d9b6876bec88323e2357964e3a8dae0827e4b13101"
   },
   "README.md": {
-    "bytes": 49394,
-    "sha256": "0869956e4c779eba16a9089e842cc48c264fc047b9538819dd88a18e45d68d17"
+    "bytes": 49552,
+    "sha256": "f2f2bde9ebda8cd254f324be5a3274e4810c75d9442f0f296b1839f0cc821e21"
   },
   "bin/entry.mjs": {
     "bytes": 5921,
@@ -44,8 +44,8 @@
     "sha256": "3ae98f465a9b3645d5a117feac546ac08121d91bef16169abf70bd8de2f75133"
   },
   "src/account-cli.mjs": {
-    "bytes": 8014,
-    "sha256": "24c69fec03b19e6e1cfeed6d63db9bb39d1d04b2ed41876824df2c82fafc62a5"
+    "bytes": 8089,
+    "sha256": "7001afbee3e95edc15bc35ee7b85db0357e34b171e9c91fd4b42378e45094d22"
   },
   "src/account-host.mjs": {
     "bytes": 8455,
@@ -60,8 +60,8 @@
     "sha256": "75bd1365505603eb68ac46c9d21867646ef0ec79b3755267212202cf08f76da4"
   },
   "src/account-session.mjs": {
-    "bytes": 23258,
-    "sha256": "138c69f0be7a1198b36076915f6cd24e4976b5a08b4f4cf51bb4a39e14deded9"
+    "bytes": 23276,
+    "sha256": "2690b495225ce05723d4981a524a71adeee8d8568d14d1751a556f94177e3cfa"
   },
   "src/account-store.mjs": {
     "bytes": 4994,
@@ -120,8 +120,8 @@
     "sha256": "539e648413711908be3bcfb6c4be7aef268703dbd47985f73027e03bd01bb70f"
   },
   "src/device-account.mjs": {
-    "bytes": 2768,
-    "sha256": "c6f8a35808ba925f1b8f789a2e04c98e91cbe7eb506bafeed0a92ab95b4e9412"
+    "bytes": 3126,
+    "sha256": "8d4ef8c53c7af2ecbc691c7a093470bc2acdd70147f9400508c0422246ec8470"
   },
   "src/editor-install.mjs": {
     "bytes": 6508,
@@ -244,8 +244,8 @@
     "sha256": "d1e1f2c0fd388c5a46507bdacf6d1b1a69c912f5dc4821d3ec4964eb8ad8cd64"
   },
   "src/team-cli.mjs": {
-    "bytes": 5303,
-    "sha256": "ee5bdc4cf748bf74ccd871cd3a174333be566a52f7aeb9c5681666b4ef0359ba"
+    "bytes": 5529,
+    "sha256": "4e579775e74bce8b80bdb243c2535bdb09e722b9893a9deb9d1c71e1d4ff391f"
   },
   "src/terminal-status.mjs": {
     "bytes": 811,

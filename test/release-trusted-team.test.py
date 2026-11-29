@@ -9,7 +9,7 @@ release=importlib.util.module_from_spec(spec);spec.loader.exec_module(release)
 class ReleaseGuards(unittest.TestCase):
     def metadata(self,url):
         if 'oauth-authorization-server' in url:return {'device_authorization_endpoint':'https://kloudy.ai/api/auth/mcp/device','scopes_supported':['kloudy:connect','kloudy:device']}
-        if 'oauth-protected-resource' in url:return {'resource':'https://kloudy.ai/api/account/device','authorization_servers':['https://kloudy.ai'],'scopes_supported':['kloudy:device']}
+        if url.endswith('/api/account/device/metadata'):return {'resource':'https://kloudy.ai/api/account/device','authorization_servers':['https://kloudy.ai'],'scopes_supported':['kloudy:device']}
         if url.endswith('/1.0.6'):return None
         if url.endswith('/latest') or url.endswith('/1.0.5'):return {'version':'1.0.5','dist':{'integrity':'wrong'}}
         raise AssertionError('Unexpected lookup')
@@ -24,7 +24,7 @@ class ReleaseGuards(unittest.TestCase):
     def test_wrong_owner_resource_stops_before_pairing_or_credentials(self):
         def public(url):
             value=self.metadata(url)
-            if 'oauth-protected-resource' in url:value['resource']='https://other.invalid'
+            if url.endswith('/api/account/device/metadata'):value['resource']='https://other.invalid'
             return value
         with patch.object(release,'artifact',return_value=b'fixture'),patch.object(release,'public',side_effect=public),patch.object(release,'require_pairing_host',side_effect=AssertionError('Too late')):
             with self.assertRaisesRegex(RuntimeError,'resource is not live'):release.run('probe')
