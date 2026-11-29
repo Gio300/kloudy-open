@@ -1,5 +1,6 @@
 import {createAccountStore} from './account-store.mjs';
 import {createAccountSession,DEVICE_RESOURCE} from './account-session.mjs';
+import {join,isAbsolute} from 'node:path';
 
 const operations=new Set(['whoami','devices','team','revoke_device','remove_bot']);
 export async function ownerDeviceCall(access,operation,input,{fetcher=fetch}={}){
@@ -19,6 +20,10 @@ export async function ownerDeviceCall(access,operation,input,{fetcher=fetch}={})
  return value;
 }
 export const deviceIdentity=(token,options)=>ownerDeviceCall(async()=>token,'whoami',undefined,options);
+export function deviceAccountRoot(localAppData=process.env.LOCALAPPDATA){
+ if(typeof localAppData!=='string'||!isAbsolute(localAppData))throw Error('Windows protected device storage is unavailable. No plaintext fallback was used.');
+ return join(localAppData,'Kloudy','DeviceAccounts');
+}
 export function createDeviceSession({store,fetcher,deviceLabel,...options}={}){
- return createAccountSession({...options,kind:'owner_device',deviceLabel,store:store??createAccountStore(),fetcher,identify:token=>deviceIdentity(token,{fetcher})});
+ return createAccountSession({...options,kind:'owner_device',deviceLabel,store:store??createAccountStore({root:deviceAccountRoot()}),fetcher,identify:token=>deviceIdentity(token,{fetcher})});
 }

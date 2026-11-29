@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createAccountSession,DEVICE_RESOURCE,DEVICE_GRANT} from '../src/account-session.mjs';
-import {createDeviceSession,ownerDeviceCall} from '../src/device-account.mjs';
+import {createDeviceSession,ownerDeviceCall,deviceAccountRoot} from '../src/device-account.mjs';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
 import {waitForAccountApproval} from '../src/account-wait.mjs';
 import {teamCommand,parseTeamArgs} from '../src/team-cli.mjs';
 import {accountCommand} from '../src/account-cli.mjs';
@@ -9,6 +11,12 @@ import {accountCommand} from '../src/account-cli.mjs';
 function memory(){const values=new Map();let selected='existing-bot';return {values,selected:()=>selected,transaction:async fn=>fn({get:p=>values.get(p),set:(p,s)=>values.set(p,structuredClone(s)),selected:()=>selected,select:p=>{selected=p;},names:()=>[...values.keys()]})};}
 const identity={ok:true,kind:'owner_device',account_id:'a'.repeat(64),team_id:'a'.repeat(32),handle:'tensorverse',device_id:'12345678-1234-1234-1234-123456789abc',label:'My PC',trusted:true};
 const tokens=n=>({token_type:'Bearer',scope:'kloudy:device',expires_in:300,access_token:'koa_'+String(n).repeat(43),refresh_token:'kor_'+String(n).repeat(43)});
+
+test('owner profiles have a distinct protected namespace inaccessible to legacy bot defaults',async()=>{
+ const base=join(tmpdir(),'kloudy-owner-root');assert.equal(deviceAccountRoot(base),join(base,'Kloudy','DeviceAccounts'));assert.notEqual(deviceAccountRoot(base),join(base,'Kloudy','McpAccounts'));assert.throws(()=>deviceAccountRoot('relative'));assert.throws(()=>deviceAccountRoot(''));
+ const profiles={profiles:[{profile:'my-pc',kind:'owner_device',state:'connected'}]};const output=[];
+ const value=await teamCommand(['device','profiles'],{session:{profiles:async()=>profiles,scrub:x=>x,chosen:()=>{throw Error('No implicit selection needed');}},output:x=>output.push(x)});assert.deepEqual(value,profiles);assert.equal(output.length,1);
+});
 
 test('owner approval and renewal use isolated resource, persist identity, keep selected bot, and fence stale native actions',async()=>{
  let now=1000;const store=memory(),requests=[];

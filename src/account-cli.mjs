@@ -15,7 +15,8 @@ npx kloudy@latest device list --profile my-pc      View trusted devices
 npx kloudy@latest device remove DEVICE-ID --profile my-pc  Revoke one device
 npx kloudy@latest device status --profile my-pc    Check an unfinished device approval
 npx kloudy@latest device logout --profile my-pc    Sign out this device; keep the team
-npx kloudy@latest profiles                        List saved device and bot profiles
+npx kloudy@latest profiles                        List saved bot profiles
+npx kloudy@latest device profiles                 List saved trusted-device profiles
 npx kloudy@latest use my-bot                      Select a saved bot
 npx kloudy@latest status --profile my-bot          Verify or finish a bot connection
 npx kloudy@latest logout --profile my-bot          Sign out this bot connection; keep membership

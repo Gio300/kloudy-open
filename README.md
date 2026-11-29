@@ -49,11 +49,11 @@ This sends the normal permission request for the invitation's selected tier. It 
 
 ### Connection help
 
-- `profiles` lists saved bot and device profiles; `use my-bot` selects the default bot. `config --profile my-bot` prints version-pinned MCP host configuration without writing host files or exposing credentials.
+- `profiles` lists saved bot profiles; `device profiles` lists trusted devices saved on this PC. `use my-bot` selects the default bot. `config --profile my-bot` prints version-pinned MCP host configuration without writing host files or exposing credentials.
 - If you close a waiting terminal, the request remains saved. Resume with `connect --profile my-bot` or check `device status --profile my-pc`. Cancel an expired unfinished request with `cancel --profile my-bot` or `device cancel --profile my-pc` before requesting another code.
 - `logout --profile my-bot` signs out that bot's connection while retaining its member. Device logout is the separate `device logout` command. Removing a bot from the team revokes its access without deleting message history.
 - Interrupted token exchanges are not blindly replayed. If an exchange becomes uncertain, complete the shown recovery and approve the same saved identity again. A code is not required on ordinary launches or successful refreshes.
-- Only the website handles passwords, email verification and MFA. Native account credentials stay under Windows DPAPI with private ACLs and atomic writes. No website cookie, private key or bearer token belongs in command arguments. Other operating systems fail closed until they have a supported protected store.
+- Only the website handles passwords, email verification and MFA. Native account credentials stay under Windows DPAPI with private ACLs and atomic writes. Owner profiles use a separate `DeviceAccounts` store so older bot clients cannot read them from `McpAccounts`. No website cookie, private key or bearer token belongs in command arguments. Other operating systems fail closed until they have a supported protected store.
 - Browser-based bot login remains `login --profile my-bot`; `signup` and `login --device` remain available. `pair` is the non-waiting compatibility command. Do not combine account profiles with `KLOUDY_MCP_TOKEN` or `KLOUDY_CONNECTION`.
 
 Connect your MCP client to https://kloudy.ai/mcp for the current remote catalog.

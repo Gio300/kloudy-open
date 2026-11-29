@@ -8,7 +8,8 @@ const id=x=>typeof x==='string'&&/^[a-z0-9][a-z0-9_-]{0,47}$/.test(x);
 const uuid=x=>typeof x==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(x);
 export function parseTeamArgs(args){
  const [group,action,...rest]=args;
- if(group==='device'?!['login','status','list','logout','cancel','remove'].includes(action):group==='team'?!['list','remove','join'].includes(action):true)throw Error('Use device login|status|list|logout|cancel|remove, or team list|remove|join.');
+ if(group==='device'?!['login','status','list','profiles','logout','cancel','remove'].includes(action):group==='team'?!['list','remove','join'].includes(action):true)throw Error('Use device login|status|list|profiles|logout|cancel|remove, or team list|remove|join.');
+ if(action==='profiles'&&rest.length)throw Error('device profiles does not accept options.');
  let profile,name,code,target;
  for(let i=0;i<rest.length;i++){
   const word=rest[i];
@@ -28,6 +29,7 @@ export async function teamCommand(args,{store,fetcher,output=console.log,session
  if(process.env.KLOUDY_MCP_TOKEN||process.env.KLOUDY_CONNECTION)throw Error('Saved profiles cannot be combined with legacy credential environment settings.');
  const bot=o.action==='join';
  const s=session??(bot?createAccountSession({store:store??createAccountStore(),fetcher,identify:token=>accountIdentity(token,{fetcher})}):createDeviceSession({store,fetcher,deviceLabel:o.name}));
+ if(o.action==='profiles'){const saved=await s.profiles();output(JSON.stringify(s.scrub(saved)));return saved;}
  const profile=o.profile??await s.chosen();
  let result;
  if(o.group==='device'&&o.action==='login'){
