@@ -45,3 +45,12 @@ These runs used `C:\Users\Flying Phoenix PCs\BotBar2-mcp-account-authorization\b
 ## Remaining genuine delivery
 
 Root owns integration, publishing this npm candidate and deployment of the corresponding authenticated website/server pairing code. A real owner must sign in, select an existing enrolled member, compare the returned matching code and approve. A supported native host must save its own protected profile. Named messaging, VM boot and cloud deployment are not established by these implementation tests. No bots were logged in or fabricated by this work.
+
+
+## Supplement: explicit displayed-owner account pin
+
+The integrated server now requires `account_id` on owner-only `pair/start`. The joined fixture now obtains that value from its actual existing GET `/api/customer/team` response before starting a pair; no account ID is inferred from a label. Client claim/token/cancel and all packaged runtime bytes are unchanged.
+
+Only the five affected pairing journeys were repeated against `C:\Users\Flying Phoenix PCs\BotBar2-mcp-handle-client-release` at `7b551923aa2160ab88ce30224422d20a79988a66`: **5/5 passed**, zero skips/cancellations,32,349ms total. Actual Windows DPAPI lost-ACK/reopen journey passed in31,418ms. See `server-account-pin-final.txt` and `account-pin-source.json` for the exact server byte pins.
+
+Use the earlier pairing-only command with `KLOUDY_TEST_SERVER_SOURCE` set to this integrated server tree. The existing1.0.5 tar remains byte-for-byte identical (SHA256 `0d1903c187b4c75941dbec53294e1b5f2891b94a529f3966f4fcd76af8728ec5`); every archived runtime file again matched the worktree. No repack, publish, live account or deployment occurred. This supplement changes only the test fixture and evidence.

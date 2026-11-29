@@ -144,7 +144,8 @@ test('actual Windows protected pending approval survives reopening through real 
 
 
 async function ownerPair(f,bot='first'){
- const result=await f.h.request('/api/customer/mcp-consent/pair/start',{request_id:randomUUID(),bot_id:bot});
+ const owner=await f.h.ownerCall();assert.equal(owner.status,200);assert.match(owner.account_id,/^[a-f0-9]{64}$/);
+ const result=await f.h.request('/api/customer/mcp-consent/pair/start',{request_id:randomUUID(),bot_id:bot,account_id:owner.account_id});
  assert.equal(result.response.statusCode,200,JSON.stringify(result.value));assert.match(result.value.pairing_code,/^[A-HJ-NP-Z2-9]{5}-[A-HJ-NP-Z2-9]{5}$/);return result.value;
 }
 test('owner-started pairing binds selected member and connects the same bare MCP session after separate approval',async t=>{
