@@ -2,7 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 import {join} from 'node:path';
-import {createAccountSession,ACCOUNT_ORIGIN,ACCOUNT_RESOURCE} from '../../src/account-session.mjs';
+import {mkdtempSync,rmSync,readFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {createAccountStore} from '../../src/account-store.mjs';
+import {createAccountSession,ACCOUNT_ORIGIN,ACCOUNT_RESOURCE,DEVICE_GRANT} from '../../src/account-session.mjs';
+import {serveManagedAccount} from '../../src/account-host.mjs';
 import {PassThrough} from 'node:stream';
 import {Client} from '@modelcontextprotocol/sdk/client/index.js';
 import {StdioServerTransport} from '@modelcontextprotocol/sdk/server/stdio.js';
@@ -10,11 +14,16 @@ import {accountIdentity,connectAccount,serveAccount} from '../../src/account-mcp
 const source=process.env.KLOUDY_TEST_SERVER_SOURCE;if(!source)throw Error('Set KLOUDY_TEST_SERVER_SOURCE to the pinned owned native OAuth server checkout.');
 const {accountHarness}=await import(pathToFileURL(join(source,'test/mcp-account-harness.mjs')));
 function profileStore(){const rows=new Map();let selected=null,busy=false;return {rows,async transaction(fn){assert.equal(busy,false);busy=true;try{return await fn({get:p=>structuredClone(rows.get(p)??null),set:(p,v)=>rows.set(p,structuredClone(v)),names:()=>[...rows.keys()],selected:()=>selected,select:p=>selected=p});}finally{busy=false;}}};}
-async function setup(t){
+async function setup(t,{protectedStore}={}){
  const prior=process.env.KLOUDY_MCP_ACCOUNT_AUTH;process.env.KLOUDY_MCP_ACCOUNT_AUTH='1';t.after(()=>{if(prior===undefined)delete process.env.KLOUDY_MCP_ACCOUNT_AUTH;else process.env.KLOUDY_MCP_ACCOUNT_AUTH=prior;});
- const h=await accountHarness(t),store=profileStore(),calls=[];let selectedBot='first',deny=false,loseRefresh=false,failRevoke=false;
+ const h=await accountHarness(t),store=protectedStore??profileStore(),calls=[];let selectedBot='first',deny=false,loseRefresh=false,loseDevice=false,failRevoke=false;
  const fetcher=async(url,init={})=>{
   const u=new URL(url);assert.equal(u.origin,ACCOUNT_ORIGIN);const headers=Object.fromEntries(new Headers(init.headers));calls.push({path:u.pathname,method:init.method});
+  if(u.pathname==='/mcp'){
+   if(init.method==='GET'||init.method==='DELETE')return new Response(null,{status:405});const m=JSON.parse(init.body);
+   if(m.method==='notifications/initialized')return new Response(null,{status:202});
+   const result=m.method==='initialize'?{protocolVersion:'2025-06-18',serverInfo:{name:'Public protocol fixture',version:'1'},capabilities:{tools:{}}}:m.method==='tools/list'?{tools:[{name:'public_lookup',inputSchema:{type:'object'}}]}:{content:[{type:'text',text:'Public discovery only'}]};return Response.json({jsonrpc:'2.0',id:m.id,result});
+  }
   if(u.pathname==='/api/mcp'){
    if(init.method==='GET'||init.method==='DELETE')return new Response(null,{status:405});
    const message=JSON.parse(init.body);
@@ -27,6 +36,7 @@ async function setup(t){
   const form=headers['content-type']==='application/x-www-form-urlencoded',body=form?Object.fromEntries(new URLSearchParams(init.body)):JSON.parse(init.body);
   if(u.pathname.endsWith('/revoke')&&failRevoke)throw Error('Unavailable');
   const result=await h.request(u.pathname,body,{form,headers});
+  if(body.grant_type===DEVICE_GRANT&&loseDevice){loseDevice=false;throw Error('lost device token response');}
   if(body.grant_type==='refresh_token'&&loseRefresh){loseRefresh=false;throw Error('lost token response');}
   return new Response(result.response.body,{status:result.response.statusCode,headers:result.response.headers});
  };
@@ -37,8 +47,13 @@ async function setup(t){
   const d=await h.request('/api/customer/mcp-consent/decision',{intent_id,review_id:review.value.review_id,approve:!deny});assert.equal(d.response.statusCode,200,JSON.stringify(d.value));
   const cb=new URL(d.value.redirect_uri);for(const key of ['code','error','state','iss'])if(d.value[key])cb.searchParams.set(key,d.value[key]);assert.equal((await fetch(cb)).status,200);
  };
- const session=()=>createAccountSession({store,fetcher,clock:h.clock,identify:token=>accountIdentity(token,{fetcher}),openBrowser:approve});
- return {h,store,fetcher,calls,session,choose:b=>selectedBot=b,deny:()=>deny=true,loseRefresh:()=>loseRefresh=true,failRevoke:v=>failRevoke=v};
+ const approveDevice=async pending=>{
+  const u=new URL(pending.verification_uri_complete),r=await h.request(u.pathname,null,{query:u.search.slice(1)});assert.equal(r.response.statusCode,303,JSON.stringify(r.value));
+  const intent_id=new URL(r.response.headers.location).searchParams.get('request'),review=await h.request('/api/customer/mcp-consent/review',{intent_id,...(deny?{}:{bot_id:selectedBot})});assert.equal(review.response.statusCode,200);
+  const decision=await h.request('/api/customer/mcp-consent/decision',{intent_id,review_id:review.value.review_id,approve:!deny});assert.equal(decision.response.statusCode,200,JSON.stringify(decision.value));return decision.value;
+ };
+ const session=(selectedStore=store)=>createAccountSession({store:selectedStore,fetcher,clock:h.clock,identify:token=>accountIdentity(token,{fetcher}),openBrowser:approve});
+ return {h,store,fetcher,calls,session,approveDevice,loseDevice:()=>loseDevice=true,choose:b=>selectedBot=b,deny:()=>deny=true,loseRefresh:()=>loseRefresh=true,failRevoke:v=>failRevoke=v};
 }
 test('actual native server consent -> SDK whoami -> durable profile -> refresh -> MCP tools -> logout retains membership',async t=>{
  const f=await setup(t),s=f.session();const connected=await s.login('primary');assert.equal(connected.bot_id,'first');assert.equal(connected.handle,f.h.team.handle);
@@ -79,4 +94,48 @@ test('failure after issued credentials retains disabled revocation retry instead
  const f=await setup(t),s=f.session();await s.login('primary');await s.logout('primary');f.choose('second');f.failRevoke(true);
  await assert.rejects(()=>s.login('primary'),e=>e.code==='wrong_member');assert.equal(f.store.rows.get('primary').status,'logout_pending');assert.ok(f.store.rows.get('primary').refresh_token);await assert.rejects(()=>s.ready('primary'));
  f.failRevoke(false);await s.logout('primary');assert.equal(f.store.rows.get('primary').refresh_token,undefined);assert.equal(f.store.rows.get('primary').identity.bot_id,'first');
+});
+
+test('device owner approval from a different browser persists member; interval and cancel remain explicit',async t=>{
+ const f=await setup(t),s=f.session(),a=await s.beginDevice('first-device',{signup:true}),b=await s.beginDevice('second-device');
+ assert.equal(JSON.stringify(a).includes('device_code'),false);assert.equal(a.state,'device_pending');const n=f.calls.length;await s.pollDevice('first-device');assert.equal(f.calls.length,n);
+ await f.approveDevice(a);f.h.advance(5);const complete=await f.session().pollDevice('first-device');assert.equal(complete.bot_id,'first');assert.equal(complete.state,'connected');
+ assert.equal((await s.pollDevice('second-device')).state,'device_pending');assert.equal(f.store.rows.get('second-device').status,'device_pending');
+ await s.cancelDevice('second-device');await s.logout('first-device');assert.equal((await f.h.ownerCall()).team.bots.length,2);
+});
+test('lost device token acknowledgment cannot replay and cancellation revokes exact family',async t=>{
+ const f=await setup(t),s=f.session(),pending=await s.beginDevice('pending');await f.approveDevice(pending);f.h.advance(5);f.loseDevice();await assert.rejects(()=>s.pollDevice('pending'),e=>e.code==='device_uncertain');
+ const n=f.calls.length;assert.equal((await f.session().pollDevice('pending')).state,'device_uncertain');assert.equal(f.calls.length,n);
+ await s.cancelDevice('pending');const grants=(await f.h.core.connections({})).connections;assert.equal(grants.length,1);assert.ok(grants[0].revoked_at);assert.equal(f.store.rows.get('pending').device_code,undefined);
+ const next=await s.beginDevice('pending');assert.equal(next.state,'device_pending');assert.equal(f.calls.filter(c=>c.path.endsWith('/register')).length,1);
+});
+test('bare stdio host can start signup, complete owner approval and switch tools without a host restart',async t=>{
+ const f=await setup(t),s=f.session(),input=new PassThrough(),output=new PassThrough();let buffer='',raw='';
+ const hostTransport={async start(){output.on('data',chunk=>{raw+=chunk;buffer+=chunk;let i;while((i=buffer.indexOf('\n'))>=0){const line=buffer.slice(0,i);buffer=buffer.slice(i+1);if(line)this.onmessage?.(JSON.parse(line));}});},async send(m){input.write(JSON.stringify(m)+'\n');},async close(){input.end();output.end();this.onclose?.();}};
+ const server=await serveManagedAccount({session:s,fetcher:f.fetcher,transport:new StdioServerTransport(input,output)}),host=new Client({name:'Bare npx host',version:'1'});
+ try{
+  await host.connect(hostTransport);const call=async args=>host.callTool({name:'kloudy_account',arguments:args});assert.ok((await host.listTools()).tools.some(t=>t.name==='kloudy_account'));
+  const begin=await call({action:'signup',profile:'host-bot'});assert.equal(begin.isError,undefined);assert.equal(begin.structuredContent.state,'device_pending');assert.equal(raw.includes('device_code'),false);
+  await f.approveDevice(begin.structuredContent);f.h.advance(5);const result=await call({action:'status',profile:'host-bot'});assert.equal(result.structuredContent.active_in_this_host,true,JSON.stringify(result));
+  assert.ok((await host.listTools()).tools.some(t=>t.name==='kloudy_connections'));assert.equal((await host.callTool({name:'kloudy_team',arguments:{operation:'whoami'}})).structuredContent.bot_id,'first');
+  const token=await s.ready('host-bot');assert.equal(raw.includes(token),false);assert.equal(raw.includes('kor_'),false);
+  await call({action:'logout',profile:'host-bot'});assert.equal((await host.listTools()).tools.some(t=>t.name==='kloudy_connections'),false);assert.equal((await f.h.ownerCall()).team.bots.length,2);
+ }finally{await host.close();await server.close();}
+});
+
+test('device slowdown, denied and expired requests never become connected',async t=>{
+ const f=await setup(t),s=f.session(),pending=await s.beginDevice('pending');f.h.advance(5);assert.equal((await s.pollDevice('pending')).state,'device_pending');
+ f.store.rows.set('pending',{...f.store.rows.get('pending'),next_poll_at:f.h.clock()});const slower=await s.pollDevice('pending');assert.equal(slower.poll_after_seconds,10);assert.equal(f.store.rows.get('pending').interval,10);
+ f.deny();await f.approveDevice(pending);f.h.advance(10);assert.equal((await s.pollDevice('pending')).state,'device_denied');await assert.rejects(()=>s.ready('pending'));await s.cancelDevice('pending');
+ await s.beginDevice('expired');f.h.advance(601);assert.equal((await s.pollDevice('expired')).state,'device_expired');await s.cancelDevice('expired');assert.equal((await f.h.ownerCall()).team.bots.length,2);
+});
+test('device approval selecting a different saved member remains disabled until exact cancellation',async t=>{
+ const f=await setup(t),s=f.session();await s.login('primary');await s.logout('primary');const d=await s.beginDevice('primary');f.choose('second');await f.approveDevice(d);f.h.advance(5);await assert.rejects(()=>s.pollDevice('primary'),e=>e.code==='wrong_member');assert.equal(f.store.rows.get('primary').status,'device_uncertain');await assert.rejects(()=>s.ready('primary'));await s.cancelDevice('primary');assert.equal(f.store.rows.get('primary').identity.bot_id,'first');
+});
+test('actual Windows protected pending approval survives reopening through real owner consent and MCP authentication',{skip:process.platform!=='win32',timeout:120000},async t=>{
+ const root=mkdtempSync(join(tmpdir(),'kloudy-device-custody-'));t.after(()=>rmSync(root,{recursive:true,force:true}));const store=createAccountStore({root}),f=await setup(t,{protectedStore:store}),s=f.session();
+ const pending=await s.beginDevice('pc-member');const saved=await store.transaction(tx=>tx.get('pc-member'));assert.equal(readFileSync(join(root,'pc-member','connection.dpapi')).includes(Buffer.from(saved.device_code)),false);
+ await f.approveDevice(pending);f.h.advance(5);const reopened=f.session(createAccountStore({root})),complete=await reopened.pollDevice('pc-member');assert.equal(complete.bot_id,'first');
+ const token=await f.session(createAccountStore({root})).ready('pc-member');assert.equal((await accountIdentity(token,{fetcher:f.fetcher})).bot_id,'first');assert.equal(readFileSync(join(root,'pc-member','connection.dpapi')).includes(Buffer.from(token)),false);
+ await reopened.logout('pc-member');await assert.rejects(()=>f.h.core.authenticate(token));assert.equal((await f.h.ownerCall()).team.bots.length,2);
 });

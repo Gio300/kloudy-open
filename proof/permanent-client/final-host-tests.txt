@@ -1,0 +1,124 @@
+TAP version 13
+# Subtest: only a definitive OAuth400 pending response permits another device poll
+ok 1 - only a definitive OAuth400 pending response permits another device poll
+  ---
+  duration_ms: 6.5898
+  type: 'test'
+  ...
+# Subtest: terminal signup and device login return only owner verification; completion is explicit status
+ok 2 - terminal signup and device login return only owner verification; completion is explicit status
+  ---
+  duration_ms: 2.3206
+  type: 'test'
+  ...
+# Subtest: explicit local account switch drains the original action and never replays it under another identity
+ok 3 - explicit local account switch drains the original action and never replays it under another identity
+  ---
+  duration_ms: 27.7139
+  type: 'test'
+  ...
+# Subtest: account recovery tool stays discoverable when initialized upstream tools/list later fails
+ok 4 - account recovery tool stays discoverable when initialized upstream tools/list later fails
+  ---
+  duration_ms: 6.1052
+  type: 'test'
+  ...
+# Subtest: unset / text: resource delivery and error semantics
+ok 5 - unset / text: resource delivery and error semantics
+  ---
+  duration_ms: 40.5522
+  type: 'test'
+  ...
+# Subtest: unset / apps: resource delivery and error semantics
+ok 6 - unset / apps: resource delivery and error semantics
+  ---
+  duration_ms: 6.069
+  type: 'test'
+  ...
+# Subtest: off / text: resource delivery and error semantics
+ok 7 - off / text: resource delivery and error semantics
+  ---
+  duration_ms: 7.3955
+  type: 'test'
+  ...
+# Subtest: off / apps: resource delivery and error semantics
+ok 8 - off / apps: resource delivery and error semantics
+  ---
+  duration_ms: 3.3578
+  type: 'test'
+  ...
+# Subtest: meta / text: resource delivery and error semantics
+ok 9 - meta / text: resource delivery and error semantics
+  ---
+  duration_ms: 4.0797
+  type: 'test'
+  ...
+# Subtest: meta / apps: resource delivery and error semantics
+ok 10 - meta / apps: resource delivery and error semantics
+  ---
+  duration_ms: 4.0312
+  type: 'test'
+  ...
+# Subtest: notify / text: resource delivery and error semantics
+ok 11 - notify / text: resource delivery and error semantics
+  ---
+  duration_ms: 3.924
+  type: 'test'
+  ...
+# Subtest: notify / apps: resource delivery and error semantics
+ok 12 - notify / apps: resource delivery and error semantics
+  ---
+  duration_ms: 3.8584
+  type: 'test'
+  ...
+# Subtest: invalid / text: resource delivery and error semantics
+ok 13 - invalid / text: resource delivery and error semantics
+  ---
+  duration_ms: 5.864
+  type: 'test'
+  ...
+# Subtest: invalid / apps: resource delivery and error semantics
+ok 14 - invalid / apps: resource delivery and error semantics
+  ---
+  duration_ms: 3.6626
+  type: 'test'
+  ...
+# Subtest: never advertises upstream-unsupported resources or unserviceable client capabilities
+ok 15 - never advertises upstream-unsupported resources or unserviceable client capabilities
+  ---
+  duration_ms: 7.1223
+  type: 'test'
+  ...
+# Subtest: ambiguous tool failure is never retried or turned into provider execution
+ok 16 - ambiguous tool failure is never retried or turned into provider execution
+  ---
+  duration_ms: 3.5524
+  type: 'test'
+  ...
+# Subtest: off: established-session 404 recovery remains opt-in and bounded
+ok 17 - off: established-session 404 recovery remains opt-in and bounded
+  ---
+  duration_ms: 21.924
+  type: 'test'
+  ...
+# Subtest: meta: established-session 404 recovery remains opt-in and bounded
+ok 18 - meta: established-session 404 recovery remains opt-in and bounded
+  ---
+  duration_ms: 4.5841
+  type: 'test'
+  ...
+# Subtest: notify: established-session 404 recovery remains opt-in and bounded
+ok 19 - notify: established-session 404 recovery remains opt-in and bounded
+  ---
+  duration_ms: 4.3877
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 829.901

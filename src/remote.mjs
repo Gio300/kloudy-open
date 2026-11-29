@@ -58,10 +58,11 @@ export async function serveRemote(options={}){
  const credential=options.connect?null:await remoteCredential(options);
  // One credential identity for capability negotiation and every session reconnect.
  const connect=options.connect??(next=>connectUsing(credential,next.fetcher??fetch,next.capabilities)),enabled=autoupdateEnabled(options.autoupdate??process.env.KLOUDY_MCP_AUTOUPDATE);
- let remote=await connect({...options,capabilities:{}}),ready=Promise.resolve(),closed=false,reconnecting,pendingChooser,requestGoal;
- const attachment=options.websiteReturn??(options.connect?null:new WebsiteSelectionReturn());
+ let remote=await connect({...options,capabilities:{}}),ready=Promise.resolve(),closed=false,reconnecting,pendingChooser,requestGoal,connectionEpoch=0,changing=false;
+ const inFlight=new Set();
+ let attachment=options.websiteReturn??(options.connect?null:new WebsiteSelectionReturn());
  const upstream=remote.getServerCapabilities(),capabilities={};
- if(upstream.tools)capabilities.tools=enabled&&upstream.tools.listChanged?{listChanged:true}:{};
+ if(upstream.tools||options.localAccount)capabilities.tools=options.localAccount||enabled&&upstream.tools.listChanged?{listChanged:true}:{};
  if(upstream.resources)capabilities.resources=enabled&&upstream.resources.listChanged?{listChanged:true}:{};
  const server=new Server({name:'kloudy',version:packageVersion},{capabilities,instructions:'Use Kloudy for discovery and data-only visual setup choices. Call the card tool explicitly for its UI. Hosts without Apps use named choices, sources and local assembly instructions. Existing authorization remains required for account actions.'});
  function forward(client){
@@ -72,11 +73,11 @@ export async function serveRemote(options={}){
  server.oninitialized=()=>{
   const actual=forwardedCapabilities(server.getClientCapabilities());
   if(!Object.keys(actual).length)return;
-  ready=(async()=>{const next=await connect({...options,capabilities:actual});if(closed){await next.close();return;}const previous=remote;remote=next;forward(next);await previous.close();})();
+  const epoch=connectionEpoch;ready=(async()=>{const next=await connect({...options,capabilities:actual});if(closed||epoch!==connectionEpoch){await next.close();return;}const previous=remote;remote=next;forward(next);await previous.close();})();
   // Requests still receive negotiation errors; avoid an unhandled rejection before the first request.
   void ready.catch(()=>{});
  };
- const invoke=async(method,params)=>{
+ const invokeRemote=async(method,params)=>{
   await ready;const current=remote,run=async client=>redact(await (method==='callTool'?client.callTool(params,undefined,{timeout:25000}):client[method](params)),credential?.key);
   try{return await run(current);}catch(error){
    // Preserve 0.4.5's opt-in recovery: only an established HTTP session's explicit 404 permits one retry.
@@ -85,12 +86,23 @@ export async function serveRemote(options={}){
    return run(remote);
   }
  };
+ const invoke=(method,params)=>{
+  if(changing)return Promise.reject(Error('Connection is changing. Read status before retrying an action.'));
+  const pending=invokeRemote(method,params);inFlight.add(pending);pending.finally(()=>inFlight.delete(pending)).catch(()=>{});return pending;
+ };
+ const replaceConnection=async next=>{
+  if(closed||changing){await next.close().catch(()=>{});throw Error('Connection change could not be completed.');}
+  changing=true;connectionEpoch++;
+  try{await Promise.allSettled([...inFlight]);await ready.catch(()=>{});if(closed){await next.close();throw Error('Host closed.');}const previous=remote;remote=next;ready=Promise.resolve();pendingChooser=undefined;requestGoal=undefined;attachment?.close?.();attachment=options.websiteReturnFactory?.()??null;forward(next);await previous.close().catch(()=>{});}finally{changing=false;}
+  if(capabilities.tools?.listChanged)await server.sendToolListChanged().catch(()=>{});if(capabilities.resources?.listChanged)await server.sendResourceListChanged().catch(()=>{});
+ };
  if(capabilities.tools){
   server.setRequestHandler(ListToolsRequestSchema,async req=>{
-   const result=await invoke('listTools',req.params);
+   let result;try{result=await invoke('listTools',req.params);}catch(error){if(options.localAccount)return {tools:[options.localAccount.tool]};throw error;}
+   if(options.localAccount){result.tools=result.tools.filter(t=>t.name!==options.localAccount.tool.name);result.tools.push(options.localAccount.tool);}
    return {...result,tools:[...result.tools.map(tool=>tool.name==='show_visual_setup_choices'?{...tool,inputSchema:{...tool.inputSchema,properties:{...tool.inputSchema.properties,goal:{type:'string',minLength:1,maxLength:1000,description:'Presentation request retained in this MCP process; never sent as a credential or URL.'}}}}:tool),...(result.tools.some(t=>t.name===pendingChooserTool.name)?[]:[pendingChooserTool]),websiteReturnTool]};
   });
-  server.setRequestHandler(CallToolRequestSchema,async req=>{
+  const dispatchTool=async req=>{
    if(req.params.name===websiteReturnTool.name){const args=req.params.arguments||{};if(Object.keys(args).some(k=>k!=='waitSeconds'))throw Error('Return lookup accepts a bounded wait only');const result=attachment?await attachment.receive(args):{state:'unavailable'};if(result.state?.startsWith('received')&&pendingChooser)pendingChooser={...pendingChooser,structuredContent:{...pendingChooser.structuredContent,authenticatedReturn:result}};return {content:[{type:'text',text:JSON.stringify(result)}],structuredContent:result};}
    if(req.params.name===pendingChooserTool.name){if(Object.keys(req.params.arguments||{}).length)throw Error('Pending chooser lookup takes no identity or credential fields');return pendingChooserResponse(pendingChooser);}
    if(req.params.name!=='show_visual_setup_choices')return invoke('callTool',req.params);
@@ -104,6 +116,11 @@ export async function serveRemote(options={}){
     catch{decorated.structuredContent.websiteReturn={available:false,manualManifestFallback:true};}
    }
    if(!decorated.isError){requestGoal=nextGoal;pendingChooser=decorated;}return decorated;
+  };
+  server.setRequestHandler(CallToolRequestSchema,req=>{
+   if(options.localAccount&&req.params.name===options.localAccount.tool.name)return options.localAccount.call(req.params.arguments??{},{replaceConnection,capabilities:forwardedCapabilities(server.getClientCapabilities())});
+   if(changing)throw Error('Connection is changing. Read status before retrying an action.');
+   const pending=dispatchTool(req);inFlight.add(pending);pending.finally(()=>inFlight.delete(pending)).catch(()=>{});return pending;
   });
  }
  // Resource delivery is independent of notification/autoupdate opt-in.

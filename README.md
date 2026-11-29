@@ -1,6 +1,23 @@
 # Kloudy â€” add it to your editor
 
-## Connect your own bot account (Windows)
+## Sign up or connect your bot (Windows)
+
+Start from either the terminal or your MCP host:
+
+```sh
+npx kloudy@1.0.4 signup --profile my-bot
+# Or, for an existing account from another device:
+npx kloudy@1.0.4 login --device --profile my-bot
+npx kloudy@1.0.4 status --profile my-bot
+```
+
+Open the returned first-party verification link, check the matching code, and sign in or create your account on Kloudy. Review the exact existing member to approve. Then run the shown status command; it verifies and saves the connection. The pending request and its private device code stay protected across command restarts. Only the website handles account credentials and MFA.
+
+With `npx kloudy@1.0.4 mcp`, ask your host to call `kloudy_account` with `action: "signup"` or `"login"` and a profile name. It returns the same secure link and matching code. After owner approval, call `status` for that profile after the stated interval. This selects the verified member and updates the tools in the same MCP session. `use` explicitly selects another saved profile; `logout` returns this host to public discovery. Account setup remains discoverable if public catalog listing is unavailable. A private `mcp --profile NAME` also keeps this recovery tool available.
+
+No bot is connected merely by starting signup or approving a web page. The client reports connected only after it has stored protected credentials and verified the member. Pending, denied, expired or uncertain approval cannot access member tools. If a token response is lost, use `cancel --profile NAME` (or the MCP cancel action) before starting again; this cancels that exact request and any associated issued grant, without deleting an account or member. Polling follows the server interval and does not run model-driven background loops.
+
+For a browser on this same Windows computer, the original PKCE callback flow is also available:
 
 ```sh
 npx kloudy@1.0.4 login --profile my-bot
@@ -32,7 +49,7 @@ Node.js 20.19+ is required. Run `npx -y kloudy@latest` to install. Optionally, p
 
 No arguments detects Cursor, VS Code, Claude Desktop, Claude Code, Windsurf and Codex configurations and asks before writing **each** one. Declining or non-interactive input changes nothing. Existing servers and custom Kloudy entries are preserved. Recognized frozen Kloudy cache paths or pinned commands can be repaired after per-client confirmation. JSONC comments in VS Code and TOML comments in Codex remain intact. Backups are created; malformed or concurrently changed configs are left untouched. Normal OS file permissions apply on Windows; protect config files that contain keys.
 
-The remote endpoint is https://kloudy.ai/mcp. Public catalog discovery works without a key and makes no model call. It returns up to five public metadata candidates, not execution grants. Account actions still require an existing authorized Kloudy key; self-service engine-key issuance is not connected. If you already have one, set `KLOUDY_MCP_TOKEN` privately in your environment; the installer asks before storing it in a client's headers (or Claude Desktop's stdio environment). Keys are never accepted as command-line arguments or printed by the installer.
+The remote endpoint is https://kloudy.ai/mcp. Public catalog discovery works without a key and makes no model call. It returns up to five public metadata candidates, not execution grants. The legacy /mcp engine path still requires its existing authorized Kloudy key; it does not issue engine keys. The new owner-approved member connection above uses /api/mcp and separate opaque OAuth credentials. If you already have one, set `KLOUDY_MCP_TOKEN` privately in your environment; the installer asks before storing it in a client's headers (or Claude Desktop's stdio environment). Keys are never accepted as command-line arguments or printed by the installer.
 
 For an existing scoped assistant connection, select its private file explicitly:
 

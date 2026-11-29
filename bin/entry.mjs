@@ -12,7 +12,7 @@ function remoteArgs(values){
  return {words,options};
 }
 try{
- if(['login','profiles','use','status','logout','config'].includes(args[0])||(args[0]==='mcp'&&(args.includes('--profile')||args.includes('--account')))){const {accountCommand}=await import('../src/account-cli.mjs');try{await accountCommand(args);}catch(e){process.stderr.write((e?.message||'Saved connection could not be confirmed.')+'\n');process.exitCode=1;}}
+ if(['signup','login','profiles','use','status','logout','cancel','config'].includes(args[0])||(args[0]==='mcp'&&(args.includes('--profile')||args.includes('--account')))){const {accountCommand}=await import('../src/account-cli.mjs');try{await accountCommand(args);}catch(e){process.stderr.write((e?.message||'Saved connection could not be confirmed.')+'\n');process.exitCode=1;}}
  else if(!args.length||args[0]==='install'&&args.length===1){
   console.log('Kloudy · Add to your editor\nFree public discovery. Account actions require an authorized Kloudy key.');
   let rl;
@@ -21,7 +21,7 @@ try{
   if(!results.length)console.log('No supported editor configuration found. Open https://kloudy.ai/install for setup help.');
   else console.log('Existing servers were preserved. Restart configured clients to connect.');
   if(results.some(r=>r.state==='unchanged_error'))process.exitCode=1;
- }else if(args[0]==='mcp'){const {words,options}=remoteArgs(args.slice(1));if(words.length)throw Error('Unexpected MCP arguments');await serveRemote(options);}
+ }else if(args[0]==='mcp'){const {words,options}=remoteArgs(args.slice(1));if(words.length)throw Error('Unexpected MCP arguments');if(!options.connection&&!process.env.KLOUDY_CONNECTION&&!process.env.KLOUDY_MCP_TOKEN){const {serveManagedAccount}=await import('../src/account-host.mjs');await serveManagedAccount();}else await serveRemote(options);}
  else if(args[0]==='--version'){console.log(version);}
  else if(['--help','help'].includes(args[0])){const {ACCOUNT_HELP}=await import('../src/account-cli.mjs');console.log(ACCOUNT_HELP+'\n\n');console.log('npx kloudy                 Add to detected editors (asks before each write)\nnpx kloudy <question>      Ask the public Kloudy MCP endpoint\nnpx kloudy mcp [--connection PRIVATE_FILE]  Remote MCP over local stdio\nnpx kloudy <question> --connection PRIVATE_FILE  Use an existing scoped connection\nnpx kloudy recommend "<goal>" [--json] [--limit N] [--offline]\nnpx kloudy stack "<goal>" [--json] [--limit N] [--offline]\nnpx kloudy feedback --stack ID --bot ID --result worked|failed|partial [--reason TEXT] [--client NAME] [--flush]\nnpx kloudy agents\nnpx kloudy bots list|search|get|sync|works|broken|modalities [--offline]\nnpx kloudy legacy <args>   Existing SDK/engine CLI commands\n\nFree discovery needs no key. Remote MCP accepts KLOUDY_CONNECTION or --connection for a private scoped connection file, or the existing KLOUDY_MCP_TOKEN. Choose one credential source; no file is read implicitly. This does not issue grants. Never put a key in command arguments. Node 20.19+ required.');}
  else if(args[0]==='bots'){const {botsCommand}=await import('../src/bots.mjs');try{await botsCommand(args.slice(1));}catch(error){process.stderr.write((error?.message||'bots failed')+'\n');process.exitCode=1;}}

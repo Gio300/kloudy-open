@@ -4,7 +4,7 @@ import {mkdtempSync,readFileSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {createAccountStore} from '../src/account-store.mjs';
-import {loopbackReturn,ACCOUNT_ORIGIN} from '../src/account-session.mjs';
+import {loopbackReturn,ACCOUNT_ORIGIN,accountJson} from '../src/account-session.mjs';
 import {parseAccountArgs,accountCommand} from '../src/account-cli.mjs';
 
 test('native callback binds exact listener, issuer, state and one valid return',async()=>{
@@ -38,4 +38,10 @@ test('Windows native custody survives independent instances, hides plaintext and
   const next=createAccountStore({root});await next.transaction(async tx=>{assert.equal(tx.selected(),'first');assert.equal(tx.get('first').access_token,secret);assert.deepEqual(tx.names(),['first']);await assert.rejects(()=>store.transaction(async()=>{}),/lock/);tx.set('first',{version:1,status:'signed_out'});});
   await store.transaction(async tx=>{assert.equal(tx.get('first').status,'signed_out');tx.remove('first');tx.select(null);assert.deepEqual(tx.names(),[]);});
  }finally{rmSync(root,{recursive:true,force:true});}
+});
+
+test('only a definitive OAuth400 pending response permits another device poll',async()=>{
+ const pending=status=>async()=>Response.json({error:'authorization_pending'},{status});
+ assert.deepEqual(await accountJson(pending(400),'token',{}, {allowErrors:['authorization_pending']}),{error:'authorization_pending'});
+ await assert.rejects(()=>accountJson(pending(503),'token',{}, {allowErrors:['authorization_pending']}));
 });

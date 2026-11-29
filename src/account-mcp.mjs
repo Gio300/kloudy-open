@@ -23,5 +23,5 @@ export async function accountIdentity(token,{fetcher=fetch}={}){
  try{const r=await client.callTool({name:'kloudy_team',arguments:{operation:'whoami'}});const s=r.structuredContent;if(r.isError||!s?.ok)throw Error('Saved member could not be verified.');return {team_id:s.team_id,bot_id:s.bot_id,handle:s.handle};}finally{await client.close().catch(()=>{});}
 }
 export async function serveAccount(session,profile,options={}){
- return serveRemote({...options,websiteReturn:options.websiteReturn??new WebsiteSelectionReturn({fetcher:options.fetcher}),connect:args=>connectAccount({access:()=>session.ready(profile),fetcher:options.fetcher,capabilities:args.capabilities,scrub:session.scrub})});
+ const {serveManagedAccount}=await import('./account-host.mjs');return serveManagedAccount({...options,session,initialProfile:profile});
 }
