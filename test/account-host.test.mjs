@@ -29,3 +29,11 @@ test('account recovery tool stays discoverable when initialized upstream tools/l
  const server=await serveRemote({connect:async()=>remote,transport:pair[1],localAccount:{tool:{name:'kloudy_account',inputSchema:{type:'object'}},async call(){return {content:[{type:'text',text:'Local recovery remains available'}]};}}}),client=new Client({name:'Offline recovery host',version:'1'});
  try{await client.connect(pair[0]);assert.deepEqual((await client.listTools()).tools.map(t=>t.name),['kloudy_account']);assert.equal((await client.callTool({name:'kloudy_account',arguments:{}})).content[0].text,'Local recovery remains available');}finally{await client.close();await server.close();}
 });
+
+
+test('terminal pair accepts only a public website code and returns an unapproved match',async()=>{
+ const lines=[],calls=[],session={pair:async(profile,code)=>{calls.push({profile,code});return {profile,state:'device_pending',user_code:'FGHJK-23456'};}};
+ const result=await accountCommand(['pair','--profile','my-bot','--code','ABCDE-23456'],{session,output:s=>lines.push(s)});
+ assert.deepEqual(calls,[{profile:'my-bot',code:'ABCDE-23456'}]);assert.equal(result.state,'device_pending');assert.equal(lines.length,1);
+ for(const args of [['pair','--profile','my-bot'],['login','--profile','my-bot','--code','ABCDE-23456'],['pair','--profile','my-bot','--code','ABCDE-23456','--token','secret']])assert.throws(()=>parseAccountArgs(args));
+});

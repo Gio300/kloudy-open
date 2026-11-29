@@ -1,0 +1,1 @@
+{"suite":"node --test test/account-client.test.mjs test/account-host.test.mjs","passed":11,"failed":0,"skipped":0,"duration_ms":35551.6731,"windows_uppercase_module_custody_ms":11126.7599,"source_edits_after_run":"pairing-code whitespace test added; included in final package run","network":"loopback callback only; no live service or account"}

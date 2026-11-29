@@ -7,16 +7,20 @@ export const DEVICE_GRANT='urn:ietf:params:oauth:grant-type:device_code';
 const secret=(prefix,x)=>typeof x==='string'&&new RegExp('^'+prefix+'_[A-Za-z0-9_-]{43}$').test(x);
 const fresh=()=>randomBytes(32).toString('base64url');
 const plain=x=>x&&typeof x==='object'&&!Array.isArray(x);
-export class AccountError extends Error{constructor(code){super(({device_uncertain:'Sign-in outcome is unconfirmed. Cancel this request, then sign in again; no token poll was retried.',reconnect_required:'Sign in again to renew this saved connection.',cancelled:'Sign-in was cancelled. Nothing was connected.',timeout:'Sign-in timed out. Run login again.',profile_changed:'This profile changed. Review it before signing in again.',wrong_member:'Choose the same saved member for this profile, or use a new profile name.',logout_pending:'Sign-out is saved locally but server revocation is not confirmed. Run logout again.'})[code]??'Kloudy account connection could not be confirmed. No operation was retried.');this.code=code;}}
+export function pairingCode(value){
+ if(typeof value!=='string'||value.trim()!==value||!/^([A-HJ-NP-Za-hj-np-z2-9]{5})-?([A-HJ-NP-Za-hj-np-z2-9]{5})$/.test(value))throw Error('Use the short pairing code from your signed-in Kloudy account.');
+ const code=value.toUpperCase().replace('-','');return code.slice(0,5)+'-'+code.slice(5);
+}
+export class AccountError extends Error{constructor(code){super(({pair_uncertain:'Pairing was not confirmed. Retry pair with the same profile and code, or cancel this request. This host is not connected.',device_uncertain:'Sign-in outcome is unconfirmed. Cancel this request, then sign in again; no token poll was retried.',reconnect_required:'Sign in again to renew this saved connection.',cancelled:'Sign-in was cancelled. Nothing was connected.',timeout:'Sign-in timed out. Run login again.',profile_changed:'This profile changed. Review it before signing in again.',wrong_member:'Choose the same saved member for this profile, or use a new profile name.',logout_pending:'Sign-out is saved locally but server revocation is not confirmed. Run logout again.'})[code]??'Kloudy account connection could not be confirmed. No operation was retried.');this.code=code;}}
 const fail=code=>{throw new AccountError(code);};
-export async function accountJson(fetcher,path,input,{allowErrors=[]}={}){
+export async function accountJson(fetcher,path,input,{allowErrors=[],allowConflictErrors=[]}={}){
  const form=path!=='register';let response;
  try{response=await fetcher(api+path,{method:'POST',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(20000),headers:{'content-type':form?'application/x-www-form-urlencoded':'application/json',accept:'application/json'},body:form?new URLSearchParams(input).toString():JSON.stringify(input)});}catch{fail('network');}
  if(!response.body||!response.headers.get('content-type')?.includes('application/json'))fail('response');
  const reader=response.body.getReader(),chunks=[];let size=0;
  try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>65536)fail('response');chunks.push(value);}}finally{await reader.cancel().catch(()=>{});reader.releaseLock();}
  let value;try{value=JSON.parse(Buffer.concat(chunks).toString());}catch{fail('response');}
- if(response.status===400&&allowErrors.includes(value?.error))return {error:value.error};
+ if(response.status===400&&allowErrors.includes(value?.error)||response.status===409&&allowConflictErrors.includes(value?.error))return {error:value.error};
  if(!response.ok)fail(['invalid_grant','invalid_token','invalid_client'].includes(value?.error)?'reconnect_required':'request');return value;
 }
 export async function loopbackReturn(state,{timeoutMs=300000}={}){
@@ -89,6 +93,31 @@ export function createAccountSession({store,fetcher=fetch,clock=()=>Math.floor(D
   if(!plain(d)||typeof d.device_code!=='string'||!/^[A-Za-z0-9_-]{32,512}$/.test(d.device_code)||typeof d.user_code!=='string'||!/^[A-Z0-9-]{6,16}$/.test(d.user_code)||d.verification_uri!==api+'device/verify'||d.verification_uri_complete!==api+'device/verify?'+new URLSearchParams({user_code:d.user_code})||!Number.isInteger(d.interval)||d.interval<5||d.interval>60||!Number.isInteger(d.expires_in)||d.expires_in<1||d.expires_in>600)fail('response');
   seen.add(d.device_code);s={...retained(s),status:'device_pending',attempt:randomUUID(),device_code:d.device_code,user_code:d.user_code,verification_uri_complete:d.verification_uri_complete,device_expires_at:clock()+d.expires_in,interval:d.interval,next_poll_at:clock()+d.interval,purpose:signup?'signup':'login'};tx.set(p,s);return deviceView(p,s);
  });}
+ async function pair(p,code){check(p);code=pairingCode(code);return store.transaction(async tx=>{
+  let s=tx.get(p)??{};
+  if(s.status==='connected')throw Error('This profile is already connected. Use it or sign out before pairing.');
+  if(s.status==='logout_pending'||s.status==='device_cancel_pending')fail('logout_pending');
+  if(s.device_code){
+   if(s.pairing_code!==code)throw Error('Finish or cancel this profile\'s existing sign-in before using another pairing code.');
+   if(s.status==='device_pending')return deviceView(p,s);
+   if(s.status!=='pair_claiming')throw Error('Cancel this finished or uncertain approval before pairing again.');
+  }else{
+   if(s.status==='signing_in')throw Error('Finish or cancel the existing browser sign-in first.');
+   if(s.refresh_token||s.access_token)await revoke(s);
+   if(!s.client_id||!s.client_device){const c=await accountJson(fetcher,'register',{client_name:'Kloudy CLI',application_type:'native',redirect_uris:[CALLBACK_BASE],token_endpoint_auth_method:'none',grant_types:['authorization_code','refresh_token',DEVICE_GRANT],response_types:['code']});if(typeof c.client_id!=='string'||!/^[a-f0-9-]{36}$/.test(c.client_id))fail('response');s={...retained(s),client_id:c.client_id,client_device:true};}
+   s={...retained(s),status:'pair_claiming',attempt:randomUUID(),pairing_code:code,device_code:'kod_'+fresh()};
+   // This client-generated nonce is durable BEFORE claim. Only this exact claim
+   // may be retried after lost ACK; token polling keeps its once-only journal.
+   tx.set(p,s);
+  }
+  seen.add(s.device_code);
+  try{
+   const d=await accountJson(fetcher,'pair/claim',{client_id:s.client_id,pairing_code:code,device_code:s.device_code,resource:ACCOUNT_RESOURCE},{allowErrors:['expired_token','access_denied','invalid_grant'],allowConflictErrors:['pair_claimed']});
+   if(d.error){tx.set(p,{...s,status:'pair_rejected'});return {profile:p,state:'pair_rejected',reason:d.error,instructions:'Cancel this request, then check the code in your Kloudy account before pairing again.'};}
+   if(!plain(d)||d.device_code!==s.device_code||typeof d.user_code!=='string'||!/^[A-HJ-NP-Z2-9]{5}-[A-HJ-NP-Z2-9]{5}$/.test(d.user_code)||d.verification_uri!==api+'device/verify'||d.verification_uri_complete!==api+'device/verify?'+new URLSearchParams({user_code:d.user_code})||!/^[a-f0-9-]{36}$/.test(d.pairing_id??'')||d.interval!==5||!Number.isInteger(d.expires_in)||d.expires_in<1||d.expires_in>600)fail('response');
+   s={...s,status:'device_pending',pairing_id:d.pairing_id,user_code:d.user_code,verification_uri_complete:d.verification_uri_complete,device_expires_at:clock()+d.expires_in,interval:d.interval,next_poll_at:clock()+d.interval,purpose:'pair'};tx.set(p,s);return {...deviceView(p,s),instructions:'Compare this matching code in your signed-in Kloudy account and approve the exact client. Then check status after the indicated interval.'};
+  }catch{throw new AccountError('pair_uncertain');}
+ });}
  async function pollDevice(p){check(p);return store.transaction(async tx=>{
   let s=tx.get(p);if(!s)fail('reconnect_required');if(s.status==='connected')return summary(p,s,tx.selected());
   if(s.status!=='device_pending')return {profile:p,state:s.status,instructions:'Cancel this unfinished sign-in before starting another.'};
@@ -128,5 +157,5 @@ export function createAccountSession({store,fetcher=fetch,clock=()=>Math.floor(D
   tx.set(p,{...s,status:'logout_pending'});try{await revoke(s);}catch{fail('logout_pending');}
   tx.set(p,{version:1,client_id:s.client_id,client_device:s.client_device===true,status:'signed_out',...(s.identity?{identity:s.identity}:{})});if(tx.selected()===p)tx.select(null);return {profile:p,state:'signed_out',server_revoked:true};
  });}
- return {login,beginDevice,pollDevice,cancelDevice,profiles,select,chosen,ready,logout,scrub};
+ return {login,beginDevice,pair,pollDevice,cancelDevice,profiles,select,chosen,ready,logout,scrub};
 }

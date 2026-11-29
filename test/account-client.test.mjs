@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import {mkdtempSync,readFileSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
+import {spawnSync} from 'node:child_process';
 import {createAccountStore} from '../src/account-store.mjs';
-import {loopbackReturn,ACCOUNT_ORIGIN,accountJson} from '../src/account-session.mjs';
+import {loopbackReturn,ACCOUNT_ORIGIN,accountJson,pairingCode} from '../src/account-session.mjs';
 import {parseAccountArgs,accountCommand} from '../src/account-cli.mjs';
 
 test('native callback binds exact listener, issuer, state and one valid return',async()=>{
@@ -27,7 +28,7 @@ test('explicit profile arguments never accept credential or alternate origin',()
 });
 test('host config contains a pinned profile, no credentials, and never edits a host',async()=>{
  const lines=[],session={chosen:async p=>p,profiles:async()=>({profiles:[{profile:'my-bot',state:'connected'}]})};
- const r=await accountCommand(['config','--profile','my-bot'],{session,output:x=>lines.push(x)});assert.deepEqual(r.mcpServers.kloudy.args,['-y','kloudy@1.0.4','mcp','--profile','my-bot']);assert.equal(lines.length,1);
+ const r=await accountCommand(['config','--profile','my-bot'],{session,output:x=>lines.push(x)});assert.deepEqual(r.mcpServers.kloudy.args,['-y','kloudy@1.0.5','mcp','--profile','my-bot']);assert.equal(lines.length,1);
  await assert.rejects(()=>accountCommand(['config','--profile','missing'],{session,output:()=>{}}),/Sign in/);
 });
 test('Windows native custody survives independent instances, hides plaintext and serializes changes',{skip:process.platform!=='win32',timeout:120000},async()=>{
@@ -44,4 +45,27 @@ test('only a definitive OAuth400 pending response permits another device poll',a
  const pending=status=>async()=>Response.json({error:'authorization_pending'},{status});
  assert.deepEqual(await accountJson(pending(400),'token',{}, {allowErrors:['authorization_pending']}),{error:'authorization_pending'});
  await assert.rejects(()=>accountJson(pending(503),'token',{}, {allowErrors:['authorization_pending']}));
+});
+
+
+test('Windows uppercase inherited PSMODULEPATH cannot override protected native helper modules',{skip:process.platform!=='win32',timeout:120000},()=>{
+ const root=mkdtempSync(join(tmpdir(),'kloudy-uppercase-modules-'));
+ try{
+  const env=Object.fromEntries(Object.entries(process.env).filter(([key])=>key.toLowerCase()!=='psmodulepath'));
+  env.PSMODULEPATH=join(root,'intentionally-missing-modules');
+  const script=`import {createAccountStore} from ${JSON.stringify(new URL('../src/account-store.mjs',import.meta.url).href)};
+   import assert from 'node:assert/strict';
+   const store=createAccountStore({root:process.argv[1]});
+   await store.transaction(tx=>{tx.set('native',{status:'checked',sentinel:'protected'});tx.select('native');});
+   await createAccountStore({root:process.argv[1]}).transaction(tx=>{assert.equal(tx.selected(),'native');assert.equal(tx.get('native').sentinel,'protected');});
+   console.log('WINDOWS_CUSTODY_REOPENED');`;
+  const child=spawnSync(process.execPath,['--input-type=module','-e',script,root],{env,encoding:'utf8',windowsHide:true,timeout:100000,maxBuffer:4096});
+  assert.equal(child.status,0,child.stderr);assert.equal(child.stdout.trim(),'WINDOWS_CUSTODY_REOPENED');
+ }finally{rmSync(root,{recursive:true,force:true});}
+});
+
+
+test('pair code normalization rejects credentials, alternate origins and whitespace',()=>{
+ assert.equal(pairingCode('abcde23456'),'ABCDE-23456');assert.equal(pairingCode('abcde-23456'),'ABCDE-23456');
+ for(const value of ['ABCDE-23456\n','ABCDE23456\n',' ABCDE-23456','koa_'+'x'.repeat(43),'https://kloudy.ai','ABCDE-12345',null])assert.throws(()=>pairingCode(value));
 });

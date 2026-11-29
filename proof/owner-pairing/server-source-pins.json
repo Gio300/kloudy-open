@@ -1,0 +1,8 @@
+{
+  "tree": "C:\\Users\\Flying Phoenix PCs\\BotBar2-mcp-owner-pairing",
+  "hashes": {
+    "src/mcp-oauth-core.mjs": "c51de1325001a7519fcbc8396946fe370ed2c58bf882c26a1e5b5763ec936fdf",
+    "src/mcp-oauth-http.mjs": "8cf2ea2f622ab01d40d40fa945a0e0aaf537eaa081c44348afd0c9bce6902fa7",
+    "src/team-relationships-store.mjs": "016a8710dac1a1e2474a72fd08a01dade84d3d20dff8478cdedb541f142254c5"
+  }
+}

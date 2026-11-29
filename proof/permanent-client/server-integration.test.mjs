@@ -4,6 +4,7 @@ import {pathToFileURL} from 'node:url';
 import {join} from 'node:path';
 import {mkdtempSync,rmSync,readFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
+import {randomUUID} from 'node:crypto';
 import {createAccountStore} from '../../src/account-store.mjs';
 import {createAccountSession,ACCOUNT_ORIGIN,ACCOUNT_RESOURCE,DEVICE_GRANT} from '../../src/account-session.mjs';
 import {serveManagedAccount} from '../../src/account-host.mjs';
@@ -16,7 +17,7 @@ const {accountHarness}=await import(pathToFileURL(join(source,'test/mcp-account-
 function profileStore(){const rows=new Map();let selected=null,busy=false;return {rows,async transaction(fn){assert.equal(busy,false);busy=true;try{return await fn({get:p=>structuredClone(rows.get(p)??null),set:(p,v)=>rows.set(p,structuredClone(v)),names:()=>[...rows.keys()],selected:()=>selected,select:p=>selected=p});}finally{busy=false;}}};}
 async function setup(t,{protectedStore}={}){
  const prior=process.env.KLOUDY_MCP_ACCOUNT_AUTH;process.env.KLOUDY_MCP_ACCOUNT_AUTH='1';t.after(()=>{if(prior===undefined)delete process.env.KLOUDY_MCP_ACCOUNT_AUTH;else process.env.KLOUDY_MCP_ACCOUNT_AUTH=prior;});
- const h=await accountHarness(t),store=protectedStore??profileStore(),calls=[];let selectedBot='first',deny=false,loseRefresh=false,loseDevice=false,failRevoke=false;
+ const h=await accountHarness(t),store=protectedStore??profileStore(),calls=[];let selectedBot='first',deny=false,loseRefresh=false,loseDevice=false,loseClaim=false,failRevoke=false;
  const fetcher=async(url,init={})=>{
   const u=new URL(url);assert.equal(u.origin,ACCOUNT_ORIGIN);const headers=Object.fromEntries(new Headers(init.headers));calls.push({path:u.pathname,method:init.method});
   if(u.pathname==='/mcp'){
@@ -36,6 +37,7 @@ async function setup(t,{protectedStore}={}){
   const form=headers['content-type']==='application/x-www-form-urlencoded',body=form?Object.fromEntries(new URLSearchParams(init.body)):JSON.parse(init.body);
   if(u.pathname.endsWith('/revoke')&&failRevoke)throw Error('Unavailable');
   const result=await h.request(u.pathname,body,{form,headers});
+  if(u.pathname.endsWith('/pair/claim')&&loseClaim){loseClaim=false;throw Error('lost pairing claim response');}
   if(body.grant_type===DEVICE_GRANT&&loseDevice){loseDevice=false;throw Error('lost device token response');}
   if(body.grant_type==='refresh_token'&&loseRefresh){loseRefresh=false;throw Error('lost token response');}
   return new Response(result.response.body,{status:result.response.statusCode,headers:result.response.headers});
@@ -53,7 +55,7 @@ async function setup(t,{protectedStore}={}){
   const decision=await h.request('/api/customer/mcp-consent/decision',{intent_id,review_id:review.value.review_id,approve:!deny});assert.equal(decision.response.statusCode,200,JSON.stringify(decision.value));return decision.value;
  };
  const session=(selectedStore=store)=>createAccountSession({store:selectedStore,fetcher,clock:h.clock,identify:token=>accountIdentity(token,{fetcher}),openBrowser:approve});
- return {h,store,fetcher,calls,session,approveDevice,loseDevice:()=>loseDevice=true,choose:b=>selectedBot=b,deny:()=>deny=true,loseRefresh:()=>loseRefresh=true,failRevoke:v=>failRevoke=v};
+ return {h,store,fetcher,calls,session,approveDevice,loseClaim:()=>loseClaim=true,loseDevice:()=>loseDevice=true,choose:b=>selectedBot=b,deny:()=>deny=true,loseRefresh:()=>loseRefresh=true,failRevoke:v=>failRevoke=v};
 }
 test('actual native server consent -> SDK whoami -> durable profile -> refresh -> MCP tools -> logout retains membership',async t=>{
  const f=await setup(t),s=f.session();const connected=await s.login('primary');assert.equal(connected.bot_id,'first');assert.equal(connected.handle,f.h.team.handle);
@@ -138,4 +140,62 @@ test('actual Windows protected pending approval survives reopening through real 
  await f.approveDevice(pending);f.h.advance(5);const reopened=f.session(createAccountStore({root})),complete=await reopened.pollDevice('pc-member');assert.equal(complete.bot_id,'first');
  const token=await f.session(createAccountStore({root})).ready('pc-member');assert.equal((await accountIdentity(token,{fetcher:f.fetcher})).bot_id,'first');assert.equal(readFileSync(join(root,'pc-member','connection.dpapi')).includes(Buffer.from(token)),false);
  await reopened.logout('pc-member');await assert.rejects(()=>f.h.core.authenticate(token));assert.equal((await f.h.ownerCall()).team.bots.length,2);
+});
+
+
+async function ownerPair(f,bot='first'){
+ const result=await f.h.request('/api/customer/mcp-consent/pair/start',{request_id:randomUUID(),bot_id:bot});
+ assert.equal(result.response.statusCode,200,JSON.stringify(result.value));assert.match(result.value.pairing_code,/^[A-HJ-NP-Z2-9]{5}-[A-HJ-NP-Z2-9]{5}$/);return result.value;
+}
+test('owner-started pairing binds selected member and connects the same bare MCP session after separate approval',async t=>{
+ const f=await setup(t),s=f.session(),request=await ownerPair(f),input=new PassThrough(),output=new PassThrough();let buffer='',raw='';
+ const hostTransport={async start(){output.on('data',chunk=>{raw+=chunk;buffer+=chunk;let i;while((i=buffer.indexOf('\n'))>=0){const line=buffer.slice(0,i);buffer=buffer.slice(i+1);if(line)this.onmessage?.(JSON.parse(line));}});},async send(m){input.write(JSON.stringify(m)+'\n');},async close(){input.end();output.end();this.onclose?.();}};
+ const server=await serveManagedAccount({session:s,fetcher:f.fetcher,transport:new StdioServerTransport(input,output)}),host=new Client({name:'Website pair host',version:'1'});
+ try{
+  await host.connect(hostTransport);const call=async args=>host.callTool({name:'kloudy_account',arguments:args});
+  assert.ok((await host.listTools()).tools.some(x=>x.name==='kloudy_account'));
+  const paired=await call({action:'pair',profile:'owned-pair',pairing_code:request.pairing_code.toLowerCase()});assert.equal(paired.isError,undefined,JSON.stringify(paired));assert.equal(paired.structuredContent.state,'device_pending');
+  assert.notEqual(paired.structuredContent.user_code,request.pairing_code);assert.equal((await host.listTools()).tools.some(x=>x.name==='kloudy_connections'),false);
+  const nonce=f.store.rows.get('owned-pair').device_code;assert.match(nonce,/^kod_/);assert.equal(raw.includes(nonce),false);
+  const unchanged=f.calls.length;await call({action:'pair',profile:'owned-pair',pairing_code:request.pairing_code});assert.equal(f.calls.length,unchanged,'known claim is not repeated');
+  const injected=await call({action:'status',profile:'owned-pair',pairing_code:request.pairing_code});assert.equal(injected.isError,true);
+  await f.approveDevice(paired.structuredContent);f.h.advance(5);
+  const complete=await call({action:'status',profile:'owned-pair'});assert.equal(complete.structuredContent.active_in_this_host,true,JSON.stringify(complete));assert.equal(complete.structuredContent.bot_id,'first');
+  assert.equal((await host.callTool({name:'kloudy_team',arguments:{operation:'whoami'}})).structuredContent.bot_id,'first');
+  assert.equal(raw.includes(nonce),false);assert.equal(raw.includes('koa_'),false);assert.equal(raw.includes('kor_'),false);
+  f.h.advance(280);assert.equal((await accountIdentity(await f.session().ready('owned-pair'),{fetcher:f.fetcher})).bot_id,'first');
+  await call({action:'logout',profile:'owned-pair'});assert.equal((await f.h.ownerCall()).team.bots.length,2);
+ }finally{await host.close();await server.close();}
+});
+test('pair claim lost ACK permits exact reopened retry; token lost ACK still cannot repeat',async t=>{
+ const f=await setup(t),s=f.session(),request=await ownerPair(f);f.loseClaim();await assert.rejects(()=>s.pair('resume',request.pairing_code),e=>e.code==='pair_uncertain');
+ const nonce=f.store.rows.get('resume').device_code,client=f.store.rows.get('resume').client_id;assert.equal(f.store.rows.get('resume').status,'pair_claiming');
+ const paired=await f.session().pair('resume',request.pairing_code);assert.equal(f.store.rows.get('resume').device_code,nonce);assert.equal(f.store.rows.get('resume').client_id,client);
+ await f.approveDevice(paired);f.h.advance(5);f.loseDevice();await assert.rejects(()=>s.pollDevice('resume'),e=>e.code==='device_uncertain');
+ const n=f.calls.length;assert.equal((await f.session().pollDevice('resume')).state,'device_uncertain');assert.equal(f.calls.length,n);
+ await s.cancelDevice('resume');assert.ok((await f.h.core.connections({})).connections[0].revoked_at);assert.equal(f.store.rows.get('resume').device_code,undefined);
+});
+test('pair wrong code, claimant/profile, expired and denied requests cannot connect or silently rebind',async t=>{
+ const f=await setup(t),s=f.session(),request=await ownerPair(f),first=await s.pair('first-pair',request.pairing_code);
+ assert.equal((await s.pair('different-client',request.pairing_code)).reason,'pair_claimed');
+ const other=await ownerPair(f,'second');await assert.rejects(()=>s.pair('first-pair',other.pairing_code),/existing sign-in/);
+ assert.equal((await s.pair('wrong-code','AAAAA-AAAAA')).reason,'invalid_grant');
+ f.deny();await f.approveDevice(first);f.h.advance(5);assert.equal((await s.pollDevice('first-pair')).state,'device_denied');await s.cancelDevice('first-pair');
+ f.h.advance(601);assert.equal((await s.pair('expired',other.pairing_code)).reason,'expired_token');
+ assert.equal((await f.h.core.connections({})).connections.length,0);assert.equal((await f.h.ownerCall()).team.bots.length,2);
+});
+test('pair cancellation after uncertain claim fences exact retry without affecting another pending request',async t=>{
+ const f=await setup(t),s=f.session(),request=await ownerPair(f),otherRequest=await ownerPair(f,'second');f.loseClaim();await assert.rejects(()=>s.pair('cancelled-pair',request.pairing_code));
+ const old=f.store.rows.get('cancelled-pair'),other=await s.pair('other-pair',otherRequest.pairing_code);await s.cancelDevice('cancelled-pair');
+ const late=await f.h.request('/api/auth/mcp/pair/claim',{client_id:old.client_id,pairing_code:request.pairing_code,device_code:old.device_code,resource:ACCOUNT_RESOURCE},{form:true});assert.notEqual(late.response.statusCode,200);
+ f.choose('second');await f.approveDevice(other);f.h.advance(5);assert.equal((await s.pollDevice('other-pair')).bot_id,'second');assert.equal((await f.h.core.connections({})).connections.length,1);
+});
+test('actual Windows DPAPI pairing claim survives lost ACK and independent reopen before approved native MCP',{skip:process.platform!=='win32',timeout:200000},async t=>{
+ const root=mkdtempSync(join(tmpdir(),'kloudy-pair-custody-'));t.after(()=>rmSync(root,{recursive:true,force:true}));const store=createAccountStore({root}),f=await setup(t,{protectedStore:store}),s=f.session(),request=await ownerPair(f);
+ f.loseClaim();await assert.rejects(()=>s.pair('permanent',request.pairing_code),e=>e.code==='pair_uncertain');
+ const record=await store.transaction(tx=>tx.get('permanent'));assert.equal(readFileSync(join(root,'permanent','connection.dpapi')).includes(Buffer.from(record.device_code)),false);
+ const reopened=f.session(createAccountStore({root})),pending=await reopened.pair('permanent',request.pairing_code);assert.equal(JSON.stringify(pending).includes(record.device_code),false);
+ await f.approveDevice(pending);f.h.advance(5);const complete=await reopened.pollDevice('permanent');assert.equal(complete.bot_id,'first');
+ const token=await f.session(createAccountStore({root})).ready('permanent');assert.equal((await accountIdentity(token,{fetcher:f.fetcher})).bot_id,'first');assert.equal(readFileSync(join(root,'permanent','connection.dpapi')).includes(Buffer.from(token)),false);
+ await reopened.logout('permanent');await assert.rejects(()=>f.h.core.authenticate(token));assert.equal((await f.h.ownerCall()).team.bots.length,2);
 });

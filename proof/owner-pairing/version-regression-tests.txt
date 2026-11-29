@@ -1,0 +1,21 @@
+Γ£ö keyword map covers all 44 kloudy 1.0 modalities (39.8762ms)
+Γ£ö multi-part goals decompose before matching (0.5862ms)
+Γ£ö unmatched parts are kept (88.7796ms)
+Γ£ö ranking is deterministic: class A, then B, then O, then primary, hits, score, and index (1.5384ms)
+Γ£ö the same goal returns the same stack from the bundled catalog (74.4971ms)
+Γ£ö recommend --json is parseable and stack matches it (1388.1868ms)
+Γ£ö help and agents are visible on first contact (1484.0555ms)
+Γ£ö the watch goal splits device needs and does not fill gaps with audio tools (564.7068ms)
+Γ£ö phone calls stay audio and bare phone does not (215.3865ms)
+Γ£ö limit caps each part and reports candidatesTotal (1.0652ms)
+Γ£ö stackId is a stable hash of parts and chosen bot ids (130.262ms)
+Γ£ö recommend --limit is shared by entry and legacy (1295.2937ms)
+Γ£ö score overrides demote, exclude, and boost inside class order (1.959ms)
+Γä╣ tests 13
+Γä╣ suites 0
+Γä╣ pass 13
+Γä╣ fail 0
+Γä╣ cancelled 0
+Γä╣ skipped 0
+Γä╣ todo 0
+Γä╣ duration_ms 5404.0393

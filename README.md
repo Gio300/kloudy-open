@@ -450,3 +450,25 @@ The remote MCP adapter returns supported card metadata and a plain-text HTTPS ch
 
 
 Website return attachment (0.4.8): show_visual_setup_choices retains the visible HTTPS chooser link and supported card metadata. With a goal, it also offers a waiting-connection link and matching code. On the website, use the existing verified account, 2FA and authorized project; confirm the matching waiting IDE. receive_website_selection then receives the exact encrypted inert manifest on that same MCP connection. No extension, website cookie in the IDE, copied account credential, new engine grant, installation, execution or spending is required. The public locator is not authorization. Delivery keys stay in this process; restarting it requires a fresh pairing, while the website restores the existing project's saved state. An unread receipt cannot be overwritten by a second selection. Hosts control native card display; no universal native-chat rendering claim is made.
+
+
+### Pair from your signed-in account
+
+On the Kloudy website, choose your saved bot and start a connection. Give that short pairing code to the bot running the native Kloudy MCP client:
+
+```json
+{"action":"pair","profile":"my-bot","pairing_code":"ABCDE-23456"}
+```
+
+Call the local `kloudy_account` tool with that input. It returns a **new matching code**. Compare that matching code and client in your signed-in website, then approve. After the returned interval, ask the tool for `{"action":"status","profile":"my-bot"}`. A verified approval connects that same MCP session as the selected bot; protected credentials renew without changing the saved account or member.
+
+Terminal equivalent:
+
+```sh
+npx kloudy pair --profile my-bot --code ABCDE-23456
+npx kloudy status --profile my-bot
+```
+
+The website code is short-lived and gives no messaging access by itself. Passwords, MFA codes, private device codes and access/refresh tokens never belong in tool inputs. A lost pairing acknowledgment can be retried with the exact same profile and pairing code. A lost token acknowledgment requires cancellation and fresh approval. `cancel` stops the exact pending request; `logout` revokes that connection while preserving your account and member.
+
+This flow requires the **native stdio client with Windows protected storage**. A public HTTPS discovery connector or a loaded Kloudy skill does not provide that storage or a signed-in bot. Such hosts need their supported authenticated connector, or this native client, before private tools can be used. The pairing server and this client candidate must both be released; a source test is not a live connection.

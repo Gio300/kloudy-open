@@ -1,0 +1,331 @@
+[
+  {
+    "id": "kloudy@1.0.5",
+    "name": "kloudy",
+    "version": "1.0.5",
+    "size": 1246741,
+    "unpackedSize": 4220279,
+    "shasum": "3a70ac1d9572382766e8917a26ea5db6b426984d",
+    "integrity": "sha512-uG9pd/23eI6GnYFn3vHrQhPN9IFH9EHNOpfcjFheeuM1fF6+k9P29qs+ocIDHyxQDL/6ezWRpJX5Lpm1zemmwA==",
+    "filename": "kloudy-1.0.5.tgz",
+    "files": [
+      {
+        "path": "AGENTS.md",
+        "size": 7874,
+        "mode": 420
+      },
+      {
+        "path": "LICENSE",
+        "size": 11560,
+        "mode": 420
+      },
+      {
+        "path": "MCP-DEFAULT.md",
+        "size": 924,
+        "mode": 420
+      },
+      {
+        "path": "README.md",
+        "size": 51056,
+        "mode": 420
+      },
+      {
+        "path": "bin/entry.mjs",
+        "size": 5490,
+        "mode": 420
+      },
+      {
+        "path": "bin/kloudy.mjs",
+        "size": 10635,
+        "mode": 420
+      },
+      {
+        "path": "package.json",
+        "size": 2218,
+        "mode": 420
+      },
+      {
+        "path": "schemas/kloudy.deployable-bot.schema.json",
+        "size": 1866,
+        "mode": 420
+      },
+      {
+        "path": "schemas/sdf-document-0.2.schema.json",
+        "size": 13937,
+        "mode": 420
+      },
+      {
+        "path": "schemas/SDF-LICENSE.txt",
+        "size": 1091,
+        "mode": 420
+      },
+      {
+        "path": "schemas/sdf-webpage-v1.schema.json",
+        "size": 3742,
+        "mode": 420
+      },
+      {
+        "path": "src/account-cli.mjs",
+        "size": 5495,
+        "mode": 420
+      },
+      {
+        "path": "src/account-host.mjs",
+        "size": 6346,
+        "mode": 420
+      },
+      {
+        "path": "src/account-mcp.mjs",
+        "size": 2279,
+        "mode": 420
+      },
+      {
+        "path": "src/account-protected-state.ps1",
+        "size": 5631,
+        "mode": 420
+      },
+      {
+        "path": "src/account-session.mjs",
+        "size": 20112,
+        "mode": 420
+      },
+      {
+        "path": "src/account-store.mjs",
+        "size": 4994,
+        "mode": 420
+      },
+      {
+        "path": "src/activity.mjs",
+        "size": 3005,
+        "mode": 420
+      },
+      {
+        "path": "src/approval-ui.mjs",
+        "size": 640020,
+        "mode": 420
+      },
+      {
+        "path": "src/approval.mjs",
+        "size": 2798,
+        "mode": 420
+      },
+      {
+        "path": "src/autoupdate.mjs",
+        "size": 155,
+        "mode": 420
+      },
+      {
+        "path": "src/bots.mjs",
+        "size": 12473,
+        "mode": 420
+      },
+      {
+        "path": "src/chooser-link.mjs",
+        "size": 2664,
+        "mode": 420
+      },
+      {
+        "path": "src/client.mjs",
+        "size": 10625,
+        "mode": 420
+      },
+      {
+        "path": "src/connect-card.mjs",
+        "size": 3406,
+        "mode": 420
+      },
+      {
+        "path": "src/connect-ui.mjs",
+        "size": 1380428,
+        "mode": 420
+      },
+      {
+        "path": "src/connection.mjs",
+        "size": 2249,
+        "mode": 420
+      },
+      {
+        "path": "src/conversation.mjs",
+        "size": 8996,
+        "mode": 420
+      },
+      {
+        "path": "src/deployable-bots.json.gz",
+        "size": 436543,
+        "mode": 420
+      },
+      {
+        "path": "src/editor-install.mjs",
+        "size": 6508,
+        "mode": 420
+      },
+      {
+        "path": "src/feedback.mjs",
+        "size": 6762,
+        "mode": 420
+      },
+      {
+        "path": "src/host-interface.mjs",
+        "size": 1170,
+        "mode": 420
+      },
+      {
+        "path": "src/hosted.mjs",
+        "size": 8786,
+        "mode": 420
+      },
+      {
+        "path": "src/httpk.mjs",
+        "size": 10900,
+        "mode": 420
+      },
+      {
+        "path": "src/install.mjs",
+        "size": 5863,
+        "mode": 420
+      },
+      {
+        "path": "src/introduce.mjs",
+        "size": 5943,
+        "mode": 420
+      },
+      {
+        "path": "src/mcp.mjs",
+        "size": 11828,
+        "mode": 420
+      },
+      {
+        "path": "src/modalities.mjs",
+        "size": 1500,
+        "mode": 420
+      },
+      {
+        "path": "src/models.mjs",
+        "size": 6093,
+        "mode": 420
+      },
+      {
+        "path": "src/preferences-card.mjs",
+        "size": 2776,
+        "mode": 420
+      },
+      {
+        "path": "src/preferences-ui.mjs",
+        "size": 691581,
+        "mode": 420
+      },
+      {
+        "path": "src/product-actions.mjs",
+        "size": 1887,
+        "mode": 420
+      },
+      {
+        "path": "src/public.mjs",
+        "size": 4185,
+        "mode": 420
+      },
+      {
+        "path": "src/query.mjs",
+        "size": 4128,
+        "mode": 420
+      },
+      {
+        "path": "src/recommend.mjs",
+        "size": 32965,
+        "mode": 420
+      },
+      {
+        "path": "src/remote.mjs",
+        "size": 13485,
+        "mode": 420
+      },
+      {
+        "path": "src/replies.mjs",
+        "size": 618,
+        "mode": 420
+      },
+      {
+        "path": "src/reply-templates.json",
+        "size": 595,
+        "mode": 420
+      },
+      {
+        "path": "src/rooms.mjs",
+        "size": 7840,
+        "mode": 420
+      },
+      {
+        "path": "src/sample-actions.mjs",
+        "size": 5079,
+        "mode": 420
+      },
+      {
+        "path": "src/sample-card.mjs",
+        "size": 2895,
+        "mode": 420
+      },
+      {
+        "path": "src/sample-cards.mjs",
+        "size": 5912,
+        "mode": 420
+      },
+      {
+        "path": "src/sample-ui.mjs",
+        "size": 692348,
+        "mode": 420
+      },
+      {
+        "path": "src/scores.mjs",
+        "size": 3014,
+        "mode": 420
+      },
+      {
+        "path": "src/sdf-budget.mjs",
+        "size": 1398,
+        "mode": 420
+      },
+      {
+        "path": "src/sdf.mjs",
+        "size": 1038,
+        "mode": 420
+      },
+      {
+        "path": "src/starter.mjs",
+        "size": 3960,
+        "mode": 420
+      },
+      {
+        "path": "src/status-indicator.css",
+        "size": 1328,
+        "mode": 420
+      },
+      {
+        "path": "src/strings.mjs",
+        "size": 7742,
+        "mode": 420
+      },
+      {
+        "path": "src/terminal-status.mjs",
+        "size": 811,
+        "mode": 420
+      },
+      {
+        "path": "src/website-return.mjs",
+        "size": 5722,
+        "mode": 420
+      },
+      {
+        "path": "src/welcome.mjs",
+        "size": 563,
+        "mode": 420
+      },
+      {
+        "path": "src/wrap.mjs",
+        "size": 4444,
+        "mode": 420
+      }
+    ],
+    "entryCount": 63,
+    "bundled": []
+  }
+]

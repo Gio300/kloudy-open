@@ -1,0 +1,24 @@
+Γ£ö actual native server consent -> SDK whoami -> durable profile -> refresh -> MCP tools -> logout retains membership (311.673ms)
+Γ£ö lost refresh response persists uncertainty, never reuses refresh and fresh consent keeps permanent member (148.355ms)
+Γ£ö cancel, different member selection and failed revocation cannot silently replace or resume a profile (275.6079ms)
+Γ£ö supported host stdio framing forwards real account tools and never carries private tokens (115.7728ms)
+Γ£ö failure after issued credentials retains disabled revocation retry instead of hiding a live grant (140.0886ms)
+Γ£ö device owner approval from a different browser persists member; interval and cancel remain explicit (124.6272ms)
+Γ£ö lost device token acknowledgment cannot replay and cancellation revokes exact family (82.4464ms)
+Γ£ö bare stdio host can start signup, complete owner approval and switch tools without a host restart (127.88ms)
+Γ£ö device slowdown, denied and expired requests never become connected (109.0371ms)
+Γ£ö device approval selecting a different saved member remains disabled until exact cancellation (137.0848ms)
+Γ£ö actual Windows protected pending approval survives reopening through real owner consent and MCP authentication (32974.4585ms)
+Γ£ö owner-started pairing binds selected member and connects the same bare MCP session after separate approval (256.9194ms)
+Γ£ö pair claim lost ACK permits exact reopened retry; token lost ACK still cannot repeat (149.859ms)
+Γ£ö pair wrong code, claimant/profile, expired and denied requests cannot connect or silently rebind (153.8776ms)
+Γ£ö pair cancellation after uncertain claim fences exact retry without affecting another pending request (229.2337ms)
+Γ£ö actual Windows DPAPI pairing claim survives lost ACK and independent reopen before approved native MCP (35440.065ms)
+Γä╣ tests 16
+Γä╣ suites 0
+Γä╣ pass 16
+Γä╣ fail 0
+Γä╣ cancelled 0
+Γä╣ skipped 0
+Γä╣ todo 0
+Γä╣ duration_ms 71051.9145
