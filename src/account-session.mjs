@@ -1,7 +1,7 @@
 import {createServer} from 'node:http';
 import {randomBytes,createHash,randomUUID} from 'node:crypto';
 import {validProfile} from './account-store.mjs';
-export const ACCOUNT_ORIGIN='https://kloudy.ai',ACCOUNT_RESOURCE=ACCOUNT_ORIGIN+'/api/mcp',CALLBACK_BASE='http://127.0.0.1/oauth/callback';
+export const ACCOUNT_ORIGIN='https://kloudy.ai',ACCOUNT_RESOURCE=ACCOUNT_ORIGIN+'/api/mcp',DEVICE_RESOURCE=ACCOUNT_ORIGIN+'/api/account/device',CALLBACK_BASE='http://127.0.0.1/oauth/callback';
 const api=ACCOUNT_ORIGIN+'/api/auth/mcp/',scope='kloudy:connect';
 export const DEVICE_GRANT='urn:ietf:params:oauth:grant-type:device_code';
 const secret=(prefix,x)=>typeof x==='string'&&new RegExp('^'+prefix+'_[A-Za-z0-9_-]{43}$').test(x);
@@ -42,20 +42,30 @@ export async function loopbackReturn(state,{timeoutMs=300000}={}){
  const timer=setTimeout(()=>{settled=true;server.close();reject(new AccountError('timeout'));},timeoutMs);
  return {redirect:'http://127.0.0.1:'+port+'/oauth/callback',result,close(){clearTimeout(timer);server.close();if(!settled){settled=true;reject(new AccountError('cancelled'));}}};
 }
-export function createAccountSession({store,fetcher=fetch,clock=()=>Math.floor(Date.now()/1000),identify,openBrowser,onLink=()=>{},callback=loopbackReturn}={}){
+export function createAccountSession({store,fetcher=fetch,clock=()=>Math.floor(Date.now()/1000),identify,openBrowser,onLink=()=>{},callback=loopbackReturn,kind='bot',deviceLabel}={}){
+ if(!['bot','owner_device'].includes(kind))throw Error('Unknown account connection kind.');
+ const ownerDevice=kind==='owner_device',resource=ownerDevice?DEVICE_RESOURCE:ACCOUNT_RESOURCE,activeScope=ownerDevice?'kloudy:device':scope;
+ if(deviceLabel!==undefined&&(!ownerDevice||typeof deviceLabel!=='string'||!deviceLabel.trim()||deviceLabel.length>100||/[\x00-\x1f\x7f]/.test(deviceLabel)))throw Error('Use a device name of 1–100 ordinary characters.');
+ const checkKind=s=>{if(s&&(s.kind??'bot')!==kind)throw Error(ownerDevice?'This is a bot profile. Use a separate device profile.':'This is a trusted device profile. Use device commands, not the bot MCP connection.');};
+ const registration=()=>ownerDevice?{client_name:'BotBar device',application_type:'native',scope:activeScope,redirect_uris:[],token_endpoint_auth_method:'none',grant_types:[DEVICE_GRANT,'refresh_token'],response_types:[]}:{client_name:'Kloudy CLI',application_type:'native',redirect_uris:[CALLBACK_BASE],token_endpoint_auth_method:'none',grant_types:['authorization_code','refresh_token',DEVICE_GRANT],response_types:['code']};
+ const checkedIdentity=identity=>{
+  if(!plain(identity)||!/^[a-f0-9]{32}$/.test(identity.team_id??'')||!/^[a-z0-9][a-z0-9_.-]{2,31}$/.test(identity.handle??''))fail('response');
+  if(ownerDevice){if(identity.kind!=='owner_device'||identity.trusted!==true||!/^[a-f0-9]{64}$/.test(identity.account_id??'')||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(identity.device_id??'')||typeof identity.label!=='string')fail('response');return {kind:'owner_device',account_id:identity.account_id,team_id:identity.team_id,handle:identity.handle,device_id:identity.device_id,label:identity.label,trusted:true};}
+  if(!/^[a-z0-9][a-z0-9_-]{0,47}$/.test(identity.bot_id??''))fail('response');return {team_id:identity.team_id,bot_id:identity.bot_id,handle:identity.handle};
+ };
  const seen=new Set();
  const remember=s=>{for(const k of ['access_token','refresh_token'])if(s?.[k])seen.add(s[k]);return s;};
  const scrub=x=>typeof x==='string'?[...seen].reduce((s,k)=>s.replaceAll(k,'[redacted]'),x):Array.isArray(x)?x.map(scrub):plain(x)?Object.fromEntries(Object.entries(x).map(([k,v])=>[k,scrub(v)])):x;
  const check=p=>{if(!validProfile(p))throw Error('Use a lowercase profile name (up to 32 letters, numbers, - or _).');};
- const summary=(p,s,selected)=>({profile:p,selected:p===selected,state:s?.status??'not_connected',...(s?.identity??{}),...(s?.expires_at?{expires_at:s.expires_at}:{})});
- function tokens(v){if(!plain(v)||!secret('koa',v.access_token)||!secret('kor',v.refresh_token)||v.token_type!=='Bearer'||v.scope!==scope||!Number.isInteger(v.expires_in)||v.expires_in<1||v.expires_in>300)fail('response');return remember({access_token:v.access_token,refresh_token:v.refresh_token,expires_at:clock()+v.expires_in});}
- const revoke=s=>accountJson(fetcher,'revoke',{client_id:s.client_id,token:s.refresh_token??s.access_token,token_type_hint:s.refresh_token?'refresh_token':'access_token'});
+ const summary=(p,s,selected)=>({profile:p,kind:s?.kind??'bot',selected:p===selected,state:s?.status??'not_connected',...(s?.identity??{}),...(s?.expires_at?{expires_at:s.expires_at}:{})});
+ function tokens(v){if(!plain(v)||!secret('koa',v.access_token)||!secret('kor',v.refresh_token)||v.token_type!=='Bearer'||v.scope!==activeScope||!Number.isInteger(v.expires_in)||v.expires_in<1||v.expires_in>300)fail('response');return remember({access_token:v.access_token,refresh_token:v.refresh_token,expires_at:clock()+v.expires_in});}
+ const revoke=s=>accountJson(fetcher,'revoke',{client_id:s.client_id,token:s.refresh_token??s.access_token,token_type_hint:s.refresh_token?'refresh_token':'access_token',...(ownerDevice?{resource}:{})});
  async function profiles(){return store.transaction(async tx=>{const selected=tx.selected();return {profiles:tx.names().map(p=>summary(p,tx.get(p),selected))};});}
- async function select(p){check(p);return store.transaction(async tx=>{const s=tx.get(p);if(!s||s.status!=='connected')fail('reconnect_required');tx.select(p);return summary(p,s,p);});}
- async function chosen(p){if(p){check(p);return p;}const selected=await store.transaction(async tx=>tx.selected());if(!selected)throw Error('Sign in first: npx kloudy login --profile my-bot');return selected;}
+ async function select(p){check(p);return store.transaction(async tx=>{const s=tx.get(p);checkKind(s);if(!s||s.status!=='connected')fail('reconnect_required');if(!ownerDevice)tx.select(p);return summary(p,s,p);});}
+ async function chosen(p){if(p){check(p);return p;}const selected=await store.transaction(async tx=>{if(!ownerDevice)return tx.selected();const owners=tx.names().filter(name=>tx.get(name)?.kind==='owner_device');if(owners.length>1)throw Error('Choose which trusted device profile to use with --profile NAME.');return owners[0]??null;});if(!selected)throw Error(ownerDevice?'Sign in first: npx kloudy@latest device login --profile my-pc':'Sign in first: npx kloudy@latest connect --profile my-bot --code YOUR-CODE');return selected;}
  async function login(p){
-  check(p);const attempt=randomUUID();
-  let saved=await store.transaction(async tx=>{const old=tx.get(p);if(old?.status==='connected')throw Error('This profile is already connected. Use another profile or sign out first.');if(old?.status==='logout_pending')fail('logout_pending');if(old?.device_code)throw Error('Finish or cancel the pending device sign-in first.');return old;});
+  check(p);if(ownerDevice)throw Error('Use device login for the trusted-device approval flow.');const attempt=randomUUID();
+  let saved=await store.transaction(async tx=>{const old=tx.get(p);checkKind(old);if(old?.status==='connected')throw Error('This profile is already connected. Use another profile or sign out first.');if(old?.status==='logout_pending')fail('logout_pending');if(old?.device_code)throw Error('Finish or cancel the pending device sign-in first.');return old;});
   if(saved?.refresh_token||saved?.access_token)await revoke(saved);
   const priorSaved=saved;let clientId=saved?.client_id;
   if(!clientId){const c=await accountJson(fetcher,'register',{client_name:'Kloudy CLI',application_type:'native',redirect_uris:[CALLBACK_BASE],token_endpoint_auth_method:'none',grant_types:['authorization_code','refresh_token',DEVICE_GRANT],response_types:['code']});if(typeof c.client_id!=='string'||!/^[a-f0-9-]{36}$/.test(c.client_id))fail('response');clientId=c.client_id;saved={...saved,client_device:true};}
@@ -79,22 +89,22 @@ export function createAccountSession({store,fetcher=fetch,clock=()=>Math.floor(D
  }
 
  const deviceView=(p,s)=>({profile:p,state:s.status,verification_uri:api+'device/verify',verification_uri_complete:s.verification_uri_complete,user_code:s.user_code,expires_at:s.device_expires_at,poll_after_seconds:Math.max(0,(s.next_poll_at??clock())-clock()),...(s.identity??{})});
- const retained=s=>({version:1,client_id:s.client_id,client_device:s.client_device===true,...(s.identity?{identity:s.identity}:{})});
+ const retained=s=>({version:1,...(ownerDevice?{kind:'owner_device'}:{}),client_id:s.client_id,client_device:s.client_device===true,...(s.identity?{identity:s.identity}:{})});
  async function beginDevice(p,{signup=false}={}){check(p);return store.transaction(async tx=>{
-  let s=tx.get(p)??{};
+  let s=tx.get(p);checkKind(s);s??={};
   if(s.status==='connected')throw Error('This profile is already connected. Use it or sign out before reconnecting.');
   if(s.status==='logout_pending'||s.status==='device_cancel_pending')fail('logout_pending');
   if(s.status==='device_pending')return deviceView(p,s);
   if(s.device_code)throw Error('Cancel the unconfirmed device sign-in before starting another.');
   if(s.status==='signing_in')throw Error('Finish or cancel the existing browser sign-in first.');
   if(s.refresh_token||s.access_token)await revoke(s);
-  if(!s.client_id||!s.client_device){const c=await accountJson(fetcher,'register',{client_name:'Kloudy CLI',application_type:'native',redirect_uris:[CALLBACK_BASE],token_endpoint_auth_method:'none',grant_types:['authorization_code','refresh_token',DEVICE_GRANT],response_types:['code']});if(typeof c.client_id!=='string'||!/^[a-f0-9-]{36}$/.test(c.client_id))fail('response');s={...retained(s),client_id:c.client_id,client_device:true,status:'not_connected'};tx.set(p,s);}
-  const d=await accountJson(fetcher,'device',{client_id:s.client_id,resource:ACCOUNT_RESOURCE,scope});
+  if(!s.client_id||!s.client_device){const c=await accountJson(fetcher,'register',registration());if(typeof c.client_id!=='string'||!/^[a-f0-9-]{36}$/.test(c.client_id))fail('response');s={...retained(s),client_id:c.client_id,client_device:true,status:'not_connected'};tx.set(p,s);}
+  const d=await accountJson(fetcher,'device',{client_id:s.client_id,resource,scope:activeScope,...(ownerDevice&&deviceLabel?{device_label:deviceLabel.trim()}:{})});
   if(!plain(d)||typeof d.device_code!=='string'||!/^[A-Za-z0-9_-]{32,512}$/.test(d.device_code)||typeof d.user_code!=='string'||!/^[A-Z0-9-]{6,16}$/.test(d.user_code)||d.verification_uri!==api+'device/verify'||d.verification_uri_complete!==api+'device/verify?'+new URLSearchParams({user_code:d.user_code})||!Number.isInteger(d.interval)||d.interval<5||d.interval>60||!Number.isInteger(d.expires_in)||d.expires_in<1||d.expires_in>600)fail('response');
   seen.add(d.device_code);s={...retained(s),status:'device_pending',attempt:randomUUID(),device_code:d.device_code,user_code:d.user_code,verification_uri_complete:d.verification_uri_complete,device_expires_at:clock()+d.expires_in,interval:d.interval,next_poll_at:clock()+d.interval,purpose:signup?'signup':'login'};tx.set(p,s);return deviceView(p,s);
  });}
- async function pair(p,code){check(p);code=pairingCode(code);return store.transaction(async tx=>{
-  let s=tx.get(p)??{};
+ async function pair(p,code){check(p);if(ownerDevice)throw Error('Bot pairing codes cannot approve a trusted owner device. Use device login.');code=pairingCode(code);return store.transaction(async tx=>{
+  let s=tx.get(p);checkKind(s);s??={};
   if(s.status==='connected')throw Error('This profile is already connected. Use it or sign out before pairing.');
   if(s.status==='logout_pending'||s.status==='device_cancel_pending')fail('logout_pending');
   if(s.device_code){
@@ -119,43 +129,44 @@ export function createAccountSession({store,fetcher=fetch,clock=()=>Math.floor(D
   }catch{throw new AccountError('pair_uncertain');}
  });}
  async function pollDevice(p){check(p);return store.transaction(async tx=>{
-  let s=tx.get(p);if(!s)fail('reconnect_required');if(s.status==='connected')return summary(p,s,tx.selected());
+  let s=tx.get(p);checkKind(s);if(!s)fail('reconnect_required');if(s.status==='connected')return summary(p,s,tx.selected());
   if(s.status!=='device_pending')return {profile:p,state:s.status,instructions:'Cancel this unfinished sign-in before starting another.'};
   if(clock()>=s.device_expires_at){tx.set(p,{...s,status:'device_expired'});return {profile:p,state:'device_expired',instructions:'Cancel this expired request, then sign in again.'};}
   if(clock()<s.next_poll_at)return deviceView(p,s);
   seen.add(s.device_code);tx.set(p,{...s,status:'device_polling'});
   let issued;
   try{
-   const r=await accountJson(fetcher,'token',{grant_type:DEVICE_GRANT,client_id:s.client_id,device_code:s.device_code,resource:ACCOUNT_RESOURCE},{allowErrors:['authorization_pending','slow_down','access_denied','expired_token','invalid_grant']});
+   const r=await accountJson(fetcher,'token',{grant_type:DEVICE_GRANT,client_id:s.client_id,device_code:s.device_code,resource},{allowErrors:['authorization_pending','slow_down','access_denied','expired_token','invalid_grant']});
    if(r.error){
     if(['authorization_pending','slow_down'].includes(r.error)){const interval=s.interval+(r.error==='slow_down'?5:0);s={...s,status:'device_pending',interval,next_poll_at:clock()+interval};tx.set(p,s);return deviceView(p,s);}
     tx.set(p,{...s,status:r.error==='access_denied'?'device_denied':'device_expired'});return {profile:p,state:r.error==='access_denied'?'device_denied':'device_expired',instructions:'Cancel this request before signing in again.'};
    }
-   issued={client_id:s.client_id,...tokens(r)};const identity=await identify(issued.access_token);
-   if(!plain(identity)||!/^[a-f0-9]{32}$/.test(identity.team_id??'')||!/^[a-z0-9][a-z0-9_-]{0,47}$/.test(identity.bot_id??'')||!/^[a-z0-9][a-z0-9_.-]{2,31}$/.test(identity.handle??''))fail('response');
-   if(s.identity&&(s.identity.team_id!==identity.team_id||s.identity.bot_id!==identity.bot_id))fail('wrong_member');
-   const next={...retained(s),...issued,status:'connected',identity:{team_id:identity.team_id,bot_id:identity.bot_id,handle:identity.handle}};tx.set(p,next);tx.select(p);return summary(p,next,p);
+   issued={client_id:s.client_id,...tokens(r)};const identity=checkedIdentity(await identify(issued.access_token));
+   if(s.identity&&(s.identity.team_id!==identity.team_id||(ownerDevice?s.identity.account_id!==identity.account_id:s.identity.bot_id!==identity.bot_id)))fail('wrong_member');
+   const next={...retained(s),...issued,status:'connected',identity};tx.set(p,next);if(!ownerDevice)tx.select(p);return summary(p,next,p);
   }catch(e){tx.set(p,{...s,status:'device_uncertain'});throw new AccountError(e?.code==='wrong_member'?'wrong_member':'device_uncertain');}
  });}
- async function cancelWithin(p,s,tx){if(!s)return {profile:p,state:'not_connected'};
+ async function cancelWithin(p,s,tx){checkKind(s);if(!s)return {profile:p,state:'not_connected'};
   if(!s.device_code){if(s.status==='signing_in')tx.set(p,{...retained(s),status:'not_connected'});else if(s.access_token||s.refresh_token)throw Error('Use logout to revoke this saved connection.');return {profile:p,state:'not_connected'};}
-  tx.set(p,{...s,status:'device_cancel_pending'});try{await accountJson(fetcher,'device/cancel',{client_id:s.client_id,device_code:s.device_code,resource:ACCOUNT_RESOURCE});}catch{fail('logout_pending');}
+  tx.set(p,{...s,status:'device_cancel_pending'});try{await accountJson(fetcher,'device/cancel',{client_id:s.client_id,device_code:s.device_code,resource});}catch{fail('logout_pending');}
   tx.set(p,{...retained(s),status:'not_connected'});if(tx.selected()===p)tx.select(null);return {profile:p,state:'cancelled',server_revoked:true};
  }
  async function cancelDevice(p){check(p);return store.transaction(tx=>cancelWithin(p,tx.get(p),tx));}
- async function ready(p){check(p);return store.transaction(async tx=>{
-  let s=remember(tx.get(p));if(!s||s.status!=='connected'||!secret('koa',s.access_token)||!secret('kor',s.refresh_token))fail('reconnect_required');
+ async function ready(p,{expectedDeviceId}={}){check(p);if(expectedDeviceId!==undefined&&(!ownerDevice||typeof expectedDeviceId!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(expectedDeviceId)))throw Error('Use the exact reviewed trusted device.');return store.transaction(async tx=>{
+  let s=tx.get(p);checkKind(s);if(expectedDeviceId!==undefined&&s?.identity?.device_id!==expectedDeviceId)throw Error('The displayed device changed. Refresh before acting.');s=remember(s);if(!s||s.status!=='connected'||!secret('koa',s.access_token)||!secret('kor',s.refresh_token))fail('reconnect_required');
   if(s.expires_at>clock()+30)return s.access_token;
   // Persist uncertainty BEFORE token exchange. Never reuse an old rotating refresh
   // after an ambiguous result; a fresh owner consent preserves the member identity.
   tx.set(p,{...s,status:'renewal_pending'});
-  try{s={...s,...tokens(await accountJson(fetcher,'token',{grant_type:'refresh_token',client_id:s.client_id,refresh_token:s.refresh_token,resource:ACCOUNT_RESOURCE})),status:'connected'};tx.set(p,s);return s.access_token;}
+  try{s={...s,...tokens(await accountJson(fetcher,'token',{grant_type:'refresh_token',client_id:s.client_id,refresh_token:s.refresh_token,resource})),status:'connected'};tx.set(p,s);return s.access_token;}
   catch(e){fail('reconnect_required');}
  });}
- async function logout(p){check(p);return store.transaction(async tx=>{
-  const s=remember(tx.get(p));if(s?.device_code)return cancelWithin(p,s,tx);if(!s||!s.refresh_token&&!s.access_token){if(tx.selected()===p)tx.select(null);return {profile:p,state:'signed_out'};}
+ async function logout(p,{expectedDeviceId}={}){check(p);if(expectedDeviceId!==undefined&&(!ownerDevice||typeof expectedDeviceId!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(expectedDeviceId)))throw Error('Use the exact reviewed trusted device.');return store.transaction(async tx=>{
+  let s=tx.get(p);checkKind(s);
+  if(expectedDeviceId!==undefined&&(s?.identity?.device_id!==expectedDeviceId||s.device_code||!['connected','logout_pending','signed_out'].includes(s.status)))throw Error('The displayed device changed. Refresh before signing out.');
+  s=remember(s);if(s?.device_code)return cancelWithin(p,s,tx);if(!s||!s.refresh_token&&!s.access_token){if(tx.selected()===p)tx.select(null);return {profile:p,state:'signed_out'};}
   tx.set(p,{...s,status:'logout_pending'});try{await revoke(s);}catch{fail('logout_pending');}
-  tx.set(p,{version:1,client_id:s.client_id,client_device:s.client_device===true,status:'signed_out',...(s.identity?{identity:s.identity}:{})});if(tx.selected()===p)tx.select(null);return {profile:p,state:'signed_out',server_revoked:true};
+  tx.set(p,{...retained(s),status:'signed_out'});if(tx.selected()===p)tx.select(null);return {profile:p,state:'signed_out',server_revoked:true};
  });}
  return {login,beginDevice,pair,pollDevice,cancelDevice,profiles,select,chosen,ready,logout,scrub};
 }

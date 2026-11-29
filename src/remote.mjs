@@ -129,6 +129,6 @@ export async function serveRemote(options={}){
   server.setRequestHandler(ReadResourceRequestSchema,req=>invoke('readResource',req.params));
   server.setRequestHandler(ListResourceTemplatesRequestSchema,req=>invoke('listResourceTemplates',req.params));
  }
- server.onclose=()=>{closed=true;attachment?.close?.();void ready.catch(()=>{}).then(()=>remote.close());};
+ server.onclose=()=>{closed=true;options.localAccount?.close?.();attachment?.close?.();void ready.catch(()=>{}).then(()=>remote.close());};
  await server.connect(options.transport??new StdioServerTransport());return server;
 }

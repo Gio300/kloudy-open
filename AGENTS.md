@@ -1,3 +1,13 @@
+## Account and device commands
+
+Use the current README's Add device/Add bot flow. `connect --profile NAME --code CODE` accepts a short five-minute owner-issued bot pairing code, waits for the separate matching-code approval, and saves permanent membership. `kloudy_account` in the native MCP checks a pending approval automatically; do not run model-driven polling loops. Bare `mcp` restores the selected saved bot.
+
+`device login --profile NAME` uses the first-party trusted-device approval and separate `kloudy:device` authority. `team list`, `team remove BOT`, `device list`, `device remove DEVICE-ID` and `device logout` use that protected owner profile. Ordinary bot credentials never gain owner powers. Owner credentials never go to `/api/mcp`. Exact IDs and current revisions fence mutations; uncertain actions are not automatically repeated.
+
+External `team join --profile BOT --code KX-...` claims an invitation through the already authenticated bot and creates the normal pending scoped request. It neither mints identity nor approves membership. Preserve the requested tier and owner decision.
+
+Keep user credentials out of arguments, logs, files and model context. Use protected local custody. A pending request, published package or public discovery response does not prove live connection.
+
 ## For AI agents: how to use Kloudy
 
 The catalog is **kloudy 1.0**: 13,440 bots and 44 modality tags, bundled in this package (npm version 1.0.2). `recommend` / `stack` and `bots ... --offline` read that snapshot (or the local cache if one exists). Kloudy never runs an LLM. Ranking is deterministic: the same goal and the same score overrides return the same JSON.

@@ -12,7 +12,8 @@ function remoteArgs(values){
  return {words,options};
 }
 try{
- if(['signup','login','pair','profiles','use','status','logout','cancel','config'].includes(args[0])||(args[0]==='mcp'&&(args.includes('--profile')||args.includes('--account')))){const {accountCommand}=await import('../src/account-cli.mjs');try{await accountCommand(args);}catch(e){process.stderr.write((e?.message||'Saved connection could not be confirmed.')+'\n');process.exitCode=1;}}
+ if(['signup','login','pair','connect','profiles','use','status','logout','cancel','config'].includes(args[0])||(args[0]==='mcp'&&(args.includes('--profile')||args.includes('--account')))){const {accountCommand}=await import('../src/account-cli.mjs');try{await accountCommand(args);}catch(e){process.stderr.write((e?.message||'Saved connection could not be confirmed.')+'\n');process.exitCode=1;}}
+ else if(['device','team'].includes(args[0])){const {teamCommand}=await import('../src/team-cli.mjs');const controller=new AbortController(),stop=()=>controller.abort();process.once('SIGINT',stop);try{await teamCommand(args,{signal:controller.signal});}catch(e){process.stderr.write((e?.message||'Device or team action could not be confirmed.')+'\n');process.exitCode=1;}finally{process.removeListener('SIGINT',stop);}}
  else if(!args.length||args[0]==='install'&&args.length===1){
   console.log('Kloudy · Add to your editor\nFree public discovery. Account actions require an authorized Kloudy key.');
   let rl;

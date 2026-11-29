@@ -28,7 +28,7 @@ test('explicit profile arguments never accept credential or alternate origin',()
 });
 test('host config contains a pinned profile, no credentials, and never edits a host',async()=>{
  const lines=[],session={chosen:async p=>p,profiles:async()=>({profiles:[{profile:'my-bot',state:'connected'}]})};
- const r=await accountCommand(['config','--profile','my-bot'],{session,output:x=>lines.push(x)});assert.deepEqual(r.mcpServers.kloudy.args,['-y','kloudy@1.0.5','mcp','--profile','my-bot']);assert.equal(lines.length,1);
+ const r=await accountCommand(['config','--profile','my-bot'],{session,output:x=>lines.push(x)});assert.deepEqual(r.mcpServers.kloudy.args,['-y','kloudy@1.0.6','mcp','--profile','my-bot']);assert.equal(lines.length,1);
  await assert.rejects(()=>accountCommand(['config','--profile','missing'],{session,output:()=>{}}),/Sign in/);
 });
 test('Windows native custody survives independent instances, hides plaintext and serializes changes',{skip:process.platform!=='win32',timeout:120000},async()=>{
