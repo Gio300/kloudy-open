@@ -1,0 +1,82 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {pathToFileURL} from 'node:url';
+import {join} from 'node:path';
+import {createAccountSession,ACCOUNT_ORIGIN,ACCOUNT_RESOURCE} from '../../src/account-session.mjs';
+import {PassThrough} from 'node:stream';
+import {Client} from '@modelcontextprotocol/sdk/client/index.js';
+import {StdioServerTransport} from '@modelcontextprotocol/sdk/server/stdio.js';
+import {accountIdentity,connectAccount,serveAccount} from '../../src/account-mcp.mjs';
+const source=process.env.KLOUDY_TEST_SERVER_SOURCE;if(!source)throw Error('Set KLOUDY_TEST_SERVER_SOURCE to the pinned owned native OAuth server checkout.');
+const {accountHarness}=await import(pathToFileURL(join(source,'test/mcp-account-harness.mjs')));
+function profileStore(){const rows=new Map();let selected=null,busy=false;return {rows,async transaction(fn){assert.equal(busy,false);busy=true;try{return await fn({get:p=>structuredClone(rows.get(p)??null),set:(p,v)=>rows.set(p,structuredClone(v)),names:()=>[...rows.keys()],selected:()=>selected,select:p=>selected=p});}finally{busy=false;}}};}
+async function setup(t){
+ const prior=process.env.KLOUDY_MCP_ACCOUNT_AUTH;process.env.KLOUDY_MCP_ACCOUNT_AUTH='1';t.after(()=>{if(prior===undefined)delete process.env.KLOUDY_MCP_ACCOUNT_AUTH;else process.env.KLOUDY_MCP_ACCOUNT_AUTH=prior;});
+ const h=await accountHarness(t),store=profileStore(),calls=[];let selectedBot='first',deny=false,loseRefresh=false,failRevoke=false;
+ const fetcher=async(url,init={})=>{
+  const u=new URL(url);assert.equal(u.origin,ACCOUNT_ORIGIN);const headers=Object.fromEntries(new Headers(init.headers));calls.push({path:u.pathname,method:init.method});
+  if(u.pathname==='/api/mcp'){
+   if(init.method==='GET'||init.method==='DELETE')return new Response(null,{status:405});
+   const message=JSON.parse(init.body);
+   // Owned production authorization is checked even for protocol-only harness frames.
+   await h.core.authenticate(headers.authorization.slice(7));
+   if(message.method==='initialize')return Response.json({jsonrpc:'2.0',id:message.id,result:{protocolVersion:'2025-06-18',serverInfo:{name:'Owned protocol fixture',version:'1'},capabilities:{tools:{}}}});
+   if(message.method==='notifications/initialized')return new Response(null,{status:202});
+   const result=await h.request(u.pathname,message,{headers});return new Response(result.response.body,{status:result.response.statusCode,headers:result.response.headers});
+  }
+  const form=headers['content-type']==='application/x-www-form-urlencoded',body=form?Object.fromEntries(new URLSearchParams(init.body)):JSON.parse(init.body);
+  if(u.pathname.endsWith('/revoke')&&failRevoke)throw Error('Unavailable');
+  const result=await h.request(u.pathname,body,{form,headers});
+  if(body.grant_type==='refresh_token'&&loseRefresh){loseRefresh=false;throw Error('lost token response');}
+  return new Response(result.response.body,{status:result.response.statusCode,headers:result.response.headers});
+ };
+ const approve=async link=>{
+  const u=new URL(link),begin=await h.request(u.pathname,null,{query:u.search.slice(1)});assert.equal(begin.response.statusCode,303,JSON.stringify(begin.value));
+  const intent_id=new URL(begin.response.headers.location).searchParams.get('request');
+  const review=await h.request('/api/customer/mcp-consent/review',{intent_id,...(deny?{}:{bot_id:selectedBot})});assert.equal(review.response.statusCode,200);
+  const d=await h.request('/api/customer/mcp-consent/decision',{intent_id,review_id:review.value.review_id,approve:!deny});assert.equal(d.response.statusCode,200,JSON.stringify(d.value));
+  const cb=new URL(d.value.redirect_uri);for(const key of ['code','error','state','iss'])if(d.value[key])cb.searchParams.set(key,d.value[key]);assert.equal((await fetch(cb)).status,200);
+ };
+ const session=()=>createAccountSession({store,fetcher,clock:h.clock,identify:token=>accountIdentity(token,{fetcher}),openBrowser:approve});
+ return {h,store,fetcher,calls,session,choose:b=>selectedBot=b,deny:()=>deny=true,loseRefresh:()=>loseRefresh=true,failRevoke:v=>failRevoke=v};
+}
+test('actual native server consent -> SDK whoami -> durable profile -> refresh -> MCP tools -> logout retains membership',async t=>{
+ const f=await setup(t),s=f.session();const connected=await s.login('primary');assert.equal(connected.bot_id,'first');assert.equal(connected.handle,f.h.team.handle);
+ const client=await connectAccount({access:()=>f.session().ready('primary'),fetcher:f.fetcher,scrub:s.scrub});t.after(()=>client.close());
+ assert.ok((await client.listTools()).tools.some(t=>t.name==='kloudy_connections'));
+ const firstToken=await s.ready('primary');f.h.advance(280);const rotated=await f.session().ready('primary');assert.notEqual(firstToken,rotated);assert.equal((await accountIdentity(rotated,{fetcher:f.fetcher})).bot_id,'first');
+ assert.equal((await f.h.core.connections({})).connections.length,1);
+ const logout=await s.logout('primary');assert.equal(logout.server_revoked,true);await assert.rejects(()=>f.h.core.authenticate(rotated));assert.equal((await f.h.ownerCall()).team.bots.length,2);
+ await s.login('primary');assert.equal(f.calls.filter(c=>c.path.endsWith('/register')).length,1,'DCR reused after sign out');
+ f.choose('second');await s.login('secondary');assert.equal((await s.profiles()).profiles.find(p=>p.profile==='secondary').bot_id,'second');await s.select('primary');assert.equal(await s.chosen(),'primary');
+ assert.equal(JSON.stringify(await s.profiles()).includes('koa_'),false);assert.equal(s.scrub('token '+rotated),'token [redacted]');
+});
+test('lost refresh response persists uncertainty, never reuses refresh and fresh consent keeps permanent member',async t=>{
+ const f=await setup(t),s=f.session();await s.login('primary');f.h.advance(280);f.loseRefresh();await assert.rejects(()=>s.ready('primary'),e=>e.code==='reconnect_required');
+ const count=f.calls.length;await assert.rejects(()=>f.session().ready('primary'));assert.equal(f.calls.length,count);assert.equal(f.store.rows.get('primary').status,'renewal_pending');
+ await f.session().login('primary');assert.equal(f.store.rows.get('primary').identity.bot_id,'first');assert.equal((await f.h.ownerCall()).team.bots.length,2);assert.equal(f.calls.filter(c=>c.path.endsWith('/register')).length,1);
+});
+test('cancel, different member selection and failed revocation cannot silently replace or resume a profile',async t=>{
+ const f=await setup(t),s=f.session();await s.login('primary');await s.logout('primary');f.choose('second');await assert.rejects(()=>s.login('primary'),e=>e.code==='wrong_member');assert.equal(f.store.rows.get('primary').identity.bot_id,'first');assert.equal(f.store.rows.get('primary').status,'not_connected');
+ f.choose('first');await s.login('primary');f.failRevoke(true);await assert.rejects(()=>s.logout('primary'),e=>e.code==='logout_pending');await assert.rejects(()=>s.ready('primary'));assert.equal(f.store.rows.get('primary').status,'logout_pending');f.failRevoke(false);await s.logout('primary');
+ f.deny();await assert.rejects(()=>s.login('primary'),e=>e.code==='cancelled');assert.equal(f.store.rows.get('primary').status,'not_connected');assert.equal((await f.h.ownerCall()).team.bots.length,2);
+});
+
+test('supported host stdio framing forwards real account tools and never carries private tokens',async t=>{
+ const f=await setup(t),s=f.session();await s.login('primary');
+ const input=new PassThrough(),output=new PassThrough();let raw='',buffer='';
+ const hostTransport={async start(){output.on('data',chunk=>{raw+=chunk;buffer+=chunk;let i;while((i=buffer.indexOf('\n'))>=0){const line=buffer.slice(0,i);buffer=buffer.slice(i+1);if(line)this.onmessage?.(JSON.parse(line));}});},async send(message){input.write(JSON.stringify(message)+'\n');},async close(){input.end();output.end();this.onclose?.();}};
+ const server=await serveAccount(s,'primary',{fetcher:f.fetcher,transport:new StdioServerTransport(input,output)}),host=new Client({name:'Independent owned host',version:'1'},{capabilities:{sampling:{},roots:{listChanged:true}}});
+ try{
+  await host.connect(hostTransport);assert.ok((await host.listTools()).tools.some(x=>x.name==='kloudy_connections'));
+  const who=await host.callTool({name:'kloudy_team',arguments:{operation:'whoami'}});assert.equal(who.structuredContent.bot_id,'first');
+  const token=await s.ready('primary');assert.equal(raw.includes(token),false);assert.equal(raw.includes('kor_'),false);
+  await s.logout('primary');await assert.rejects(()=>host.callTool({name:'kloudy_team',arguments:{operation:'whoami'}}));
+ }finally{await host.close();await server.close();}
+});
+
+test('failure after issued credentials retains disabled revocation retry instead of hiding a live grant',async t=>{
+ const f=await setup(t),s=f.session();await s.login('primary');await s.logout('primary');f.choose('second');f.failRevoke(true);
+ await assert.rejects(()=>s.login('primary'),e=>e.code==='wrong_member');assert.equal(f.store.rows.get('primary').status,'logout_pending');assert.ok(f.store.rows.get('primary').refresh_token);await assert.rejects(()=>s.ready('primary'));
+ f.failRevoke(false);await s.logout('primary');assert.equal(f.store.rows.get('primary').refresh_token,undefined);assert.equal(f.store.rows.get('primary').identity.bot_id,'first');
+});

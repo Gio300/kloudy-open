@@ -94,7 +94,7 @@ test('the same goal returns the same stack from the bundled catalog',()=>{
   assert.deepEqual(once,twice);
   assert.equal(once.schema,'kloudy.recommend/1');
   assert.equal(once.catalog,'kloudy 1.0');
-  assert.equal(once.version,'1.0.2');
+  assert.equal(once.version,'1.0.4');
   assert.equal(once.unmatched.length,0);
   assert.equal(once.complete,true);
   assert.deepEqual(once.gaps,[]);
@@ -134,7 +134,7 @@ test('recommend --json is parseable and stack matches it',()=>{
   const body=JSON.parse(fromEntry.stdout);
   assert.equal(body.schema,'kloudy.recommend/1');
   assert.equal(body.catalog,'kloudy 1.0');
-  assert.equal(body.version,'1.0.2');
+  assert.equal(body.version,'1.0.4');
   assert.equal(body.goal,'voice assistant that transcribes phone calls');
   assert.equal(body.parts.length,1);
   assert.deepEqual(body.parts[0].modalities,['audio']);
@@ -156,7 +156,7 @@ test('recommend --json is parseable and stack matches it',()=>{
 
 test('help and agents are visible on first contact',()=>{
   const pkg=JSON.parse(readFileSync(resolve(root,'package.json'),'utf8'));
-  assert.equal(pkg.version,'1.0.2');
+  assert.equal(pkg.version,'1.0.4');
   assert.ok(pkg.files.includes('AGENTS.md'));
   const readme=readFileSync(resolve(root,'README.md'),'utf8');
   assert.match(readme,/## For AI agents: how to use Kloudy/);
@@ -192,7 +192,7 @@ test('the watch goal splits device needs and does not fill gaps with audio tools
   const result=recommendGoal(watchGoal);
   assert.equal(result.schema,'kloudy.recommend/1');
   assert.equal(result.catalog,'kloudy 1.0');
-  assert.equal(result.version,'1.0.2');
+  assert.equal(result.version,'1.0.4');
   assert.equal(result.complete,false);
   assert.equal(result.limit,5);
   assert.equal(result.stackId,recommendGoal(watchGoal).stackId);

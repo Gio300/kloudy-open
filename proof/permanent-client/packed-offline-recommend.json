@@ -1,0 +1,36 @@
+{
+  "schema": "kloudy.recommend/1",
+  "catalog": "kloudy 1.0",
+  "version": "1.0.4",
+  "goal": "local voice assistant",
+  "limit": 1,
+  "stackId": "5b40fecdadeeb0ccbd7d3c08bc91a05e3405e2240ae712a374f97ebde055c901",
+  "feedback": "kloudy feedback --stack 5b40fecdadeeb0ccbd7d3c08bc91a05e3405e2240ae712a374f97ebde055c901 --bot <id> --result worked|failed|partial [--reason <short>]",
+  "complete": true,
+  "parts": [
+    {
+      "part": "local voice assistant",
+      "modalities": [
+        "audio"
+      ],
+      "confidence": "match",
+      "candidatesTotal": 235,
+      "bots": [
+        {
+          "id": "httpk:npm:mendelio-voice-mcp",
+          "name": "mendelio-voice-mcp",
+          "class": "B",
+          "command": "npx -y mendelio-voice-mcp",
+          "license": "MIT",
+          "description": "mendelio-voice-mcp — npx package; audio",
+          "why": "matched audio/voice; top-ranked in modality",
+          "modalities": [
+            "audio"
+          ]
+        }
+      ]
+    }
+  ],
+  "unmatched": [],
+  "gaps": []
+}

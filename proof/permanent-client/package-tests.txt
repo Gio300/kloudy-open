@@ -1,0 +1,790 @@
+TAP version 13
+# Subtest: native callback binds exact listener, issuer, state and one valid return
+ok 1 - native callback binds exact listener, issuer, state and one valid return
+  ---
+  duration_ms: 208.9453
+  type: 'test'
+  ...
+# Subtest: native deny and timeout have no accepted code
+ok 2 - native deny and timeout have no accepted code
+  ---
+  duration_ms: 76.5216
+  type: 'test'
+  ...
+# Subtest: explicit profile arguments never accept credential or alternate origin
+ok 3 - explicit profile arguments never accept credential or alternate origin
+  ---
+  duration_ms: 1.0105
+  type: 'test'
+  ...
+# Subtest: host config contains a pinned profile, no credentials, and never edits a host
+ok 4 - host config contains a pinned profile, no credentials, and never edits a host
+  ---
+  duration_ms: 9.7287
+  type: 'test'
+  ...
+# Subtest: Windows native custody survives independent instances, hides plaintext and serializes changes
+ok 5 - Windows native custody survives independent instances, hides plaintext and serializes changes
+  ---
+  duration_ms: 27049.9649
+  type: 'test'
+  ...
+# Subtest: real client results drive status without leaking tool names, arguments or credentials
+ok 6 - real client results drive status without leaking tool names, arguments or credentials
+  ---
+  duration_ms: 2.2308
+  type: 'test'
+  ...
+# Subtest: display failures never repeat an action; exceptions restore activity
+ok 7 - display failures never repeat an action; exceptions restore activity
+  ---
+  duration_ms: 0.5928
+  type: 'test'
+  ...
+# Subtest: overlapping reads do not clear the busy status prematurely
+ok 8 - overlapping reads do not clear the busy status prematurely
+  ---
+  duration_ms: 0.2644
+  type: 'test'
+  ...
+# Subtest: inline approval hides engine token, binds exact selection and blocks expiry/replays/wrong order
+ok 9 - inline approval hides engine token, binds exact selection and blocks expiry/replays/wrong order
+  ---
+  duration_ms: 2.5794
+  type: 'test'
+  ...
+# Subtest: incomplete approvals never render an actionable ticket
+ok 10 - incomplete approvals never render an actionable ticket
+  ---
+  duration_ms: 0.1445
+  type: 'test'
+  ...
+# Subtest: mixed-source approval returns to its bound connection, never the default connection
+ok 11 - mixed-source approval returns to its bound connection, never the default connection
+  ---
+  duration_ms: 0.2859
+  type: 'test'
+  ...
+# Subtest: npx entry help lists the bots command
+ok 12 - npx entry help lists the bots command
+  ---
+  duration_ms: 3171.4139
+  type: 'test'
+  ...
+# Subtest: legacy help lists bots
+ok 13 - legacy help lists bots
+  ---
+  duration_ms: 843.0537
+  type: 'test'
+  ...
+# Subtest: offline search reads the bundled snapshot
+ok 14 - offline search reads the bundled snapshot
+  ---
+  duration_ms: 653.3242
+  type: 'test'
+  ...
+# Subtest: offline get returns a bundled OSS row
+ok 15 - offline get returns a bundled OSS row
+  ---
+  duration_ms: 650.7557
+  type: 'test'
+  ...
+# Subtest: legacy bots get reads the same bundled OSS row
+ok 16 - legacy bots get reads the same bundled OSS row
+  ---
+  duration_ms: 935.5425
+  type: 'test'
+  ...
+# Subtest: live get 404 falls back to the bundled OSS row
+ok 17 - live get 404 falls back to the bundled OSS row
+  ---
+  duration_ms: 212.3863
+  type: 'test'
+  ...
+# Subtest: fail-closed filter drops key-gated, NGC, and non-permissive rows
+ok 18 - fail-closed filter drops key-gated, NGC, and non-permissive rows
+  ---
+  duration_ms: 2.2429
+  type: 'test'
+  ...
+# Subtest: bundled snapshot includes hf rows, no ollama kind, and no x-same-model-as
+ok 19 - bundled snapshot includes hf rows, no ollama kind, and no x-same-model-as
+  ---
+  duration_ms: 91.285
+  type: 'test'
+  ...
+# Subtest: offline search can find an hf row and get prints connect steps without downloading
+ok 20 - offline search can find an hf row and get prints connect steps without downloading
+  ---
+  duration_ms: 1294.7859
+  type: 'test'
+  ...
+# Subtest: repeated --modality is OR; --all-modalities is AND; primary is a sort hint only
+ok 21 - repeated --modality is OR; --all-modalities is AND; primary is a sort hint only
+  ---
+  duration_ms: 2.5958
+  type: 'test'
+  ...
+# Subtest: bundled 1.0 snapshot is the full passing A/B plus OSS/HF set
+ok 22 - bundled 1.0 snapshot is the full passing A/B plus OSS/HF set
+  ---
+  duration_ms: 34.8742
+  type: 'test'
+  ...
+# Subtest: same result retains supported card metadata and a visible HTTPS link; goal never enters URL
+ok 23 - same result retains supported card metadata and a visible HTTPS link; goal never enters URL
+  ---
+  duration_ms: 2.5544
+  type: 'test'
+  ...
+# Subtest: text-only hosts still receive link and pending lookup preserves exact selection
+ok 24 - text-only hosts still receive link and pending lookup preserves exact selection
+  ---
+  duration_ms: 0.4804
+  type: 'test'
+  ...
+# Subtest: invalid locator fields cannot insert credentials or arbitrary URLs
+ok 25 - invalid locator fields cannot insert credentials or arbitrary URLs
+  ---
+  duration_ms: 0.1389
+  type: 'test'
+  ...
+# Subtest: SDK narrows through the engine and returns one definition without exposing binding metadata
+ok 26 - SDK narrows through the engine and returns one definition without exposing binding metadata
+  ---
+  duration_ms: 2.9247
+  type: 'test'
+  ...
+# Subtest: call cannot invoke an unselected tool and selected execution preserves explicit approval
+ok 27 - call cannot invoke an unselected tool and selected execution preserves explicit approval
+  ---
+  duration_ms: 3.6423
+  type: 'test'
+  ...
+# Subtest: empty toolbox and no discovery never expand into a catalog dump
+ok 28 - empty toolbox and no discovery never expand into a catalog dump
+  ---
+  duration_ms: 0.4334
+  type: 'test'
+  ...
+# Subtest: unexpected multiple definitions, unsafe origins and bearer redirects fail closed
+ok 29 - unexpected multiple definitions, unsafe origins and bearer redirects fail closed
+  ---
+  duration_ms: 23.3721
+  type: 'test'
+  ...
+# Subtest: empty toolbox returns the accepted engine source card without execution or private metadata
+ok 30 - empty toolbox returns the accepted engine source card without execution or private metadata
+  ---
+  duration_ms: 0.368
+  type: 'test'
+  ...
+# Subtest: connections in the same directory retain independent sessions for mixed strings
+ok 31 - connections in the same directory retain independent sessions for mixed strings
+  ---
+  duration_ms: 83.5662
+  type: 'test'
+  ...
+# Subtest: conversation request enforces exact ownership namespace, revision and engine size limits
+ok 32 - conversation request enforces exact ownership namespace, revision and engine size limits
+  ---
+  duration_ms: 3.8993
+  type: 'test'
+  ...
+# Subtest: metadata-only replay never claims a fresh context or grants permission
+ok 33 - metadata-only replay never claims a fresh context or grants permission
+  ---
+  duration_ms: 0.6221
+  type: 'test'
+  ...
+# Subtest: cross-project, transcript, executable display, malformed and permission-bearing decks rejected
+ok 34 - cross-project, transcript, executable display, malformed and permission-bearing decks rejected
+  ---
+  duration_ms: 0.3358
+  type: 'test'
+  ...
+# Subtest: cards remain bounded plain-text context, not executable markup or authorization
+ok 35 - cards remain bounded plain-text context, not executable markup or authorization
+  ---
+  duration_ms: 0.3157
+  type: 'test'
+  ...
+# Subtest: HTTPK performs one authenticated request, leaves no transcript in session state and never retries conflicts
+ok 36 - HTTPK performs one authenticated request, leaves no transcript in session state and never retries conflicts
+  ---
+  duration_ms: 6.4007
+  type: 'test'
+  ...
+# Subtest: hosted MCP maps conversation to existing method and validates its returned context
+ok 37 - hosted MCP maps conversation to existing method and validates its returned context
+  ---
+  duration_ms: 1.0316
+  type: 'test'
+  ...
+# Subtest: CLI crosses a real HTTP boundary, stores only session metadata and returns exit codes
+ok 38 - CLI crosses a real HTTP boundary, stores only session metadata and returns exit codes
+  ---
+  duration_ms: 1797.7733
+  type: 'test'
+  ...
+# Subtest: local MCP invokes the same scoped conversation client through one advertised tool
+ok 39 - local MCP invokes the same scoped conversation client through one advertised tool
+  ---
+  duration_ms: 23.2043
+  type: 'test'
+  ...
+# Subtest: all six clients merge without losing other settings across Windows, macOS and Linux layouts
+ok 40 - all six clients merge without losing other settings across Windows, macOS and Linux layouts
+  ---
+  duration_ms: 560.7242
+  type: 'test'
+  ...
+# Subtest: decline, malformed config, and an existing Kloudy entry never change a file
+ok 41 - decline, malformed config, and an existing Kloudy entry never change a file
+  ---
+  duration_ms: 43.095
+  type: 'test'
+  ...
+# Subtest: JSONC comments survive; a race during consent is preserved; key stays out of reports
+ok 42 - JSONC comments survive; a race during consent is preserved; key stays out of reports
+  ---
+  duration_ms: 37.9664
+  type: 'test'
+  ...
+# Subtest: a clean home is a no-op; default consent never writes
+ok 43 - a clean home is a no-op; default consent never writes
+  ---
+  duration_ms: 8.4268
+  type: 'test'
+  ...
+# Subtest: feedback payload keeps only anonymous fields
+ok 44 - feedback payload keeps only anonymous fields
+  ---
+  duration_ms: 2.9013
+  type: 'test'
+  ...
+# Subtest: offline queue flushes on the next feedback command
+ok 45 - offline queue flushes on the next feedback command
+  ---
+  duration_ms: 23.3751
+  type: 'test'
+  ...
+# Subtest: score cache is used for about 24h and misses fall back
+ok 46 - score cache is used for about 24h and misses fall back
+  ---
+  duration_ms: 12.2792
+  type: 'test'
+  ...
+# Subtest: recommend applies fetched overrides and keeps bundled order when offline
+ok 47 - recommend applies fetched overrides and keeps bundled order when offline
+  ---
+  duration_ms: 242.1839
+  type: 'test'
+  ...
+# Subtest: aggregation applies the weekly thresholds and drops goal text
+ok 48 - aggregation applies the weekly thresholds and drops goal text
+  ---
+  duration_ms: 13.9603
+  type: 'test'
+  ...
+# Subtest: aggregation script writes feedback-scores.json
+ok 49 - aggregation script writes feedback-scores.json
+  ---
+  duration_ms: 2797.0573
+  type: 'test'
+  ...
+# Subtest: hosted query forwards discovery scope without executing or assembling tools
+ok 50 - hosted query forwards discovery scope without executing or assembling tools
+  ---
+  duration_ms: 2.4756
+  type: 'test'
+  ...
+# Subtest: confirmation requires exact binding and explicit user source without fabricating approval
+ok 51 - confirmation requires exact binding and explicit user source without fabricating approval
+  ---
+  duration_ms: 26.7958
+  type: 'test'
+  ...
+# Subtest: assembly forwards only explicit IDs, preserves arguments, and never calls a tool
+ok 52 - assembly forwards only explicit IDs, preserves arguments, and never calls a tool
+  ---
+  duration_ms: 2.7464
+  type: 'test'
+  ...
+# Subtest: one hosted MCP door exposes assembly without forwarding a whole server list
+ok 53 - one hosted MCP door exposes assembly without forwarding a whole server list
+  ---
+  duration_ms: 0.4743
+  type: 'test'
+  ...
+# Subtest: hosted adapter carries exact selections and engine greeting without adding execution
+ok 54 - hosted adapter carries exact selections and engine greeting without adding execution
+  ---
+  duration_ms: 0.2887
+  type: 'test'
+  ...
+# Subtest: HTTPK client keeps one selection and checks receipt after an uncertain call without retrying it
+ok 55 - HTTPK client keeps one selection and checks receipt after an uncertain call without retrying it
+  ---
+  duration_ms: 15.5805
+  type: 'test'
+  ...
+# Subtest: hosted MCP wallet uses the same single HTTPK and cannot request transfer execution
+ok 56 - hosted MCP wallet uses the same single HTTPK and cannot request transfer execution
+  ---
+  duration_ms: 0.446
+  type: 'test'
+  ...
+# Subtest: IDE installation preserves other servers, adds one Kloudy and is repeatable
+ok 57 - IDE installation preserves other servers, adds one Kloudy and is repeatable
+  ---
+  duration_ms: 87.2018
+  type: 'test'
+  ...
+# Subtest: clean workspace greeting names relevant catalog tools without reading secrets or needing a connection
+ok 58 - clean workspace greeting names relevant catalog tools without reading secrets or needing a connection
+  ---
+  duration_ms: 159.6518
+  type: 'test'
+  ...
+# Subtest: MCP attach intent and prompt greet before attempting a missing engine session
+ok 59 - MCP attach intent and prompt greet before attempting a missing engine session
+  ---
+  duration_ms: 34.9559
+  type: 'test'
+  ...
+# Subtest: global installers cover four IDEs, keep project files untouched and never embed bearer values
+ok 60 - global installers cover four IDEs, keep project files untouched and never embed bearer values
+  ---
+  duration_ms: 105.4064
+  type: 'test'
+  ...
+# Subtest: one MCP door discovers host-configured models without accepting a model-supplied endpoint
+ok 61 - one MCP door discovers host-configured models without accepting a model-supplied endpoint
+  ---
+  duration_ms: 25.3248
+  type: 'test'
+  ...
+# Subtest: MCP advertises one entry then only the selected singular tool
+ok 62 - MCP advertises one entry then only the selected singular tool
+  ---
+  duration_ms: 7.9158
+  type: 'test'
+  ...
+# Subtest: MCP Apps negotiates an inline resource and routes one exact approval without model-visible token
+ok 63 - MCP Apps negotiates an inline resource and routes one exact approval without model-visible token
+  ---
+  duration_ms: 11.7652
+  type: 'test'
+  ...
+# Subtest: discovery is bounded, deduplicated and never makes an inference
+ok 64 - discovery is bounded, deduplicated and never makes an inference
+  ---
+  duration_ms: 22.8466
+  type: 'test'
+  ...
+# Subtest: local Ollama runs one bounded call only for a locally installed model
+ok 65 - local Ollama runs one bounded call only for a locally installed model
+  ---
+  duration_ms: 1.7609
+  type: 'test'
+  ...
+# Subtest: remote and local proxy generation require explicit provider-charge permission before network
+ok 66 - remote and local proxy generation require explicit provider-charge permission before network
+  ---
+  duration_ms: 0.713
+  type: 'test'
+  ...
+# Subtest: local Ollama cloud aliases cannot silently incur provider charges
+ok 67 - local Ollama cloud aliases cannot silently incur provider charges
+  ---
+  duration_ms: 0.9711
+  type: 'test'
+  ...
+# Subtest: key resolver refreshes for every call; upstream errors and secrets never echo
+ok 68 - key resolver refreshes for every call; upstream errors and secrets never echo
+  ---
+  duration_ms: 2.4379
+  type: 'test'
+  ...
+# Subtest: malformed, oversized, empty, missing-model and transient responses fail without retries
+ok 69 - malformed, oversized, empty, missing-model and transient responses fail without retries
+  ---
+  duration_ms: 10.6042
+  type: 'test'
+  ...
+# Subtest: unsafe URLs and key references fail before connection
+ok 70 - unsafe URLs and key references fail before connection
+  ---
+  duration_ms: 0.6968
+  type: 'test'
+  ...
+# Subtest: host negotiation cannot smuggle approval or surface changes
+ok 71 - host negotiation cannot smuggle approval or surface changes
+  ---
+  duration_ms: 2.3615
+  type: 'test'
+  ...
+# Subtest: an authorized remote request stays bounded and does not retry an uncertain completion
+ok 72 - an authorized remote request stays bounded and does not retry an uncertain completion
+  ---
+  duration_ms: 0.7806
+  type: 'test'
+  ...
+# Subtest: IDE SDK defaults autonomous and waits for engine acknowledgment before routing
+ok 73 - IDE SDK defaults autonomous and waits for engine acknowledgment before routing
+  ---
+  duration_ms: 1.634
+  type: 'test'
+  ...
+# Subtest: unacknowledged mode fails before any selection or execution
+ok 74 - unacknowledged mode fails before any selection or execution
+  ---
+  duration_ms: 0.847
+  type: 'test'
+  ...
+# Subtest: autonomous clients never manufacture approvals for older engine writes
+ok 75 - autonomous clients never manufacture approvals for older engine writes
+  ---
+  duration_ms: 0.4029
+  type: 'test'
+  ...
+# Subtest: CLI exposes no approval command or confirm switch even without a connection
+ok 76 - CLI exposes no approval command or confirm switch even without a connection
+  ---
+  duration_ms: 5705.5334
+  type: 'test'
+  ...
+# Subtest: chain, wallet and BWW use singular engine selections with stable caller replay key
+ok 77 - chain, wallet and BWW use singular engine selections with stable caller replay key
+  ---
+  duration_ms: 25.4345
+  type: 'test'
+  ...
+# Subtest: invalid chain/BWW/amount/extra fields fail before any connection
+ok 78 - invalid chain/BWW/amount/extra fields fail before any connection
+  ---
+  duration_ms: 1.2663
+  type: 'test'
+  ...
+# Subtest: hosting and pairing preserve authoritative inactive flags and never fabricate a QR
+ok 79 - hosting and pairing preserve authoritative inactive flags and never fabricate a QR
+  ---
+  duration_ms: 1.1223
+  type: 'test'
+  ...
+# Subtest: BWW requested fragments preserve provider opt-in and advertisement attribution
+ok 80 - BWW requested fragments preserve provider opt-in and advertisement attribution
+  ---
+  duration_ms: 0.2361
+  type: 'test'
+  ...
+# Subtest: active receipt prevents another action and uncertain submission is never retried
+ok 81 - active receipt prevents another action and uncertain submission is never retried
+  ---
+  duration_ms: 0.9872
+  type: 'test'
+  ...
+# Subtest: public reader uses the canonical AWS door without credential or account calls
+ok 82 - public reader uses the canonical AWS door without credential or account calls
+  ---
+  duration_ms: 24.0877
+  type: 'test'
+  ...
+# Subtest: public reading rejects embedded credentials, executable URLs and malformed responses
+ok 83 - public reading rejects embedded credentials, executable URLs and malformed responses
+  ---
+  duration_ms: 1.4782
+  type: 'test'
+  ...
+# Subtest: cards never become execution grants or permit arbitrary path traversal
+ok 84 - cards never become execution grants or permit arbitrary path traversal
+  ---
+  duration_ms: 2.3784
+  type: 'test'
+  ...
+# Subtest: starter creates runnable public examples and refuses to overwrite an existing project
+ok 85 - starter creates runnable public examples and refuses to overwrite an existing project
+  ---
+  duration_ms: 46.1671
+  type: 'test'
+  ...
+# Subtest: KLDY client sends tiny scoped queries on the existing HTTPK session without tools/call
+ok 86 - KLDY client sends tiny scoped queries on the existing HTTPK session without tools/call
+  ---
+  duration_ms: 31.3311
+  type: 'test'
+  ...
+# Subtest: KLDY validation rejects over-budget, extra scope, elevated permissions and schema dumps
+ok 87 - KLDY validation rejects over-budget, extra scope, elevated permissions and schema dumps
+  ---
+  duration_ms: 0.9706
+  type: 'test'
+  ...
+# Subtest: keyword map covers all 44 kloudy 1.0 modalities
+ok 88 - keyword map covers all 44 kloudy 1.0 modalities
+  ---
+  duration_ms: 92.6791
+  type: 'test'
+  ...
+# Subtest: multi-part goals decompose before matching
+ok 89 - multi-part goals decompose before matching
+  ---
+  duration_ms: 1.2029
+  type: 'test'
+  ...
+# Subtest: unmatched parts are kept
+ok 90 - unmatched parts are kept
+  ---
+  duration_ms: 248.9454
+  type: 'test'
+  ...
+# Subtest: ranking is deterministic: class A, then B, then O, then primary, hits, score, and index
+ok 91 - ranking is deterministic: class A, then B, then O, then primary, hits, score, and index
+  ---
+  duration_ms: 7.5132
+  type: 'test'
+  ...
+# Subtest: the same goal returns the same stack from the bundled catalog
+ok 92 - the same goal returns the same stack from the bundled catalog
+  ---
+  duration_ms: 163.8445
+  type: 'test'
+  ...
+# Subtest: recommend --json is parseable and stack matches it
+ok 93 - recommend --json is parseable and stack matches it
+  ---
+  duration_ms: 4931.3767
+  type: 'test'
+  ...
+# Subtest: help and agents are visible on first contact
+ok 94 - help and agents are visible on first contact
+  ---
+  duration_ms: 3034.643
+  type: 'test'
+  ...
+# Subtest: the watch goal splits device needs and does not fill gaps with audio tools
+ok 95 - the watch goal splits device needs and does not fill gaps with audio tools
+  ---
+  duration_ms: 640.0172
+  type: 'test'
+  ...
+# Subtest: phone calls stay audio and bare phone does not
+ok 96 - phone calls stay audio and bare phone does not
+  ---
+  duration_ms: 248.5186
+  type: 'test'
+  ...
+# Subtest: limit caps each part and reports candidatesTotal
+ok 97 - limit caps each part and reports candidatesTotal
+  ---
+  duration_ms: 1.9522
+  type: 'test'
+  ...
+# Subtest: stackId is a stable hash of parts and chosen bot ids
+ok 98 - stackId is a stable hash of parts and chosen bot ids
+  ---
+  duration_ms: 156.7416
+  type: 'test'
+  ...
+# Subtest: recommend --limit is shared by entry and legacy
+ok 99 - recommend --limit is shared by entry and legacy
+  ---
+  duration_ms: 1992.8527
+  type: 'test'
+  ...
+# Subtest: score overrides demote, exclude, and boost inside class order
+ok 100 - score overrides demote, exclude, and boost inside class order
+  ---
+  duration_ms: 2.1728
+  type: 'test'
+  ...
+# Subtest: unset / text: resource delivery and error semantics
+ok 101 - unset / text: resource delivery and error semantics
+  ---
+  duration_ms: 43.8953
+  type: 'test'
+  ...
+# Subtest: unset / apps: resource delivery and error semantics
+ok 102 - unset / apps: resource delivery and error semantics
+  ---
+  duration_ms: 9.2669
+  type: 'test'
+  ...
+# Subtest: off / text: resource delivery and error semantics
+ok 103 - off / text: resource delivery and error semantics
+  ---
+  duration_ms: 10.738
+  type: 'test'
+  ...
+# Subtest: off / apps: resource delivery and error semantics
+ok 104 - off / apps: resource delivery and error semantics
+  ---
+  duration_ms: 10.2583
+  type: 'test'
+  ...
+# Subtest: meta / text: resource delivery and error semantics
+ok 105 - meta / text: resource delivery and error semantics
+  ---
+  duration_ms: 12.6518
+  type: 'test'
+  ...
+# Subtest: meta / apps: resource delivery and error semantics
+ok 106 - meta / apps: resource delivery and error semantics
+  ---
+  duration_ms: 5.5934
+  type: 'test'
+  ...
+# Subtest: notify / text: resource delivery and error semantics
+ok 107 - notify / text: resource delivery and error semantics
+  ---
+  duration_ms: 3.3136
+  type: 'test'
+  ...
+# Subtest: notify / apps: resource delivery and error semantics
+ok 108 - notify / apps: resource delivery and error semantics
+  ---
+  duration_ms: 4.4377
+  type: 'test'
+  ...
+# Subtest: invalid / text: resource delivery and error semantics
+ok 109 - invalid / text: resource delivery and error semantics
+  ---
+  duration_ms: 9.8413
+  type: 'test'
+  ...
+# Subtest: invalid / apps: resource delivery and error semantics
+ok 110 - invalid / apps: resource delivery and error semantics
+  ---
+  duration_ms: 5.9812
+  type: 'test'
+  ...
+# Subtest: never advertises upstream-unsupported resources or unserviceable client capabilities
+ok 111 - never advertises upstream-unsupported resources or unserviceable client capabilities
+  ---
+  duration_ms: 11.6875
+  type: 'test'
+  ...
+# Subtest: ambiguous tool failure is never retried or turned into provider execution
+ok 112 - ambiguous tool failure is never retried or turned into provider execution
+  ---
+  duration_ms: 9.3138
+  type: 'test'
+  ...
+# Subtest: off: established-session 404 recovery remains opt-in and bounded
+ok 113 - off: established-session 404 recovery remains opt-in and bounded
+  ---
+  duration_ms: 41.8729
+  type: 'test'
+  ...
+# Subtest: meta: established-session 404 recovery remains opt-in and bounded
+ok 114 - meta: established-session 404 recovery remains opt-in and bounded
+  ---
+  duration_ms: 19.2049
+  type: 'test'
+  ...
+# Subtest: notify: established-session 404 recovery remains opt-in and bounded
+ok 115 - notify: established-session 404 recovery remains opt-in and bounded
+  ---
+  duration_ms: 8.3249
+  type: 'test'
+  ...
+# Subtest: templates use observed state and unknown never becomes success
+ok 116 - templates use observed state and unknown never becomes success
+  ---
+  duration_ms: 1.5205
+  type: 'test'
+  ...
+# Subtest: slots are bounded, non-recursive, and cannot supply status or templates
+ok 117 - slots are bounded, non-recursive, and cannot supply status or templates
+  ---
+  duration_ms: 0.3968
+  type: 'test'
+  ...
+# Subtest: SDF SDK rejects unknown versions, execution claims and invalid structure
+ok 118 - SDF SDK rejects unknown versions, execution claims and invalid structure
+  ---
+  duration_ms: 49.4638
+  type: 'test'
+  ...
+# Subtest: card-list conversion reports unreadable pages, preserves order and avoids duplicate reads
+ok 119 - card-list conversion reports unreadable pages, preserves order and avoids duplicate reads
+  ---
+  duration_ms: 1.1786
+  type: 'test'
+  ...
+# Subtest: SDF index adapter bounds expiry, retains source hash and refuses invented provenance
+ok 120 - SDF index adapter bounds expiry, retains source hash and refuses invented provenance
+  ---
+  duration_ms: 1.3565
+  type: 'test'
+  ...
+# Subtest: deduplicated definitions retain both owned actions and require exact selection when ambiguous
+ok 121 - deduplicated definitions retain both owned actions and require exact selection when ambiguous
+  ---
+  duration_ms: 58.2402
+  type: 'test'
+  ...
+# Subtest: saved mixed MCP/SDK/CLI intents reselect, deduplicate and isolate projects; no action calls
+ok 122 - saved mixed MCP/SDK/CLI intents reselect, deduplicate and isolate projects; no action calls
+  ---
+  duration_ms: 85.4815
+  type: 'test'
+  ...
+# Subtest: string calls use the exact source route and reject changed sessions before execution
+ok 123 - string calls use the exact source route and reject changed sessions before execution
+  ---
+  duration_ms: 26.6542
+  type: 'test'
+  ...
+# Subtest: expired/missing selections fail without returning a partial toolbox; dormant definitions are pruned
+ok 124 - expired/missing selections fail without returning a partial toolbox; dormant definitions are pruned
+  ---
+  duration_ms: 16.4579
+  type: 'test'
+  ...
+# Subtest: MCP activity follows overlapping real calls without exposing arguments
+ok 125 - MCP activity follows overlapping real calls without exposing arguments
+  ---
+  duration_ms: 2.383
+  type: 'test'
+  ...
+# Subtest: failed calls signal error and broken observers cannot prevent execution
+ok 126 - failed calls signal error and broken observers cannot prevent execution
+  ---
+  duration_ms: 1.2107
+  type: 'test'
+  ...
+# Subtest: wallet uses existing HTTPK session and never accepts a payable or executed preview
+ok 127 - wallet uses existing HTTPK session and never accepts a payable or executed preview
+  ---
+  duration_ms: 58.7514
+  type: 'test'
+  ...
+# Subtest: MCP wallet stays inside the one advertised tool and returns explicit preview
+ok 128 - MCP wallet stays inside the one advertised tool and returns explicit preview
+  ---
+  duration_ms: 23.7792
+  type: 'test'
+  ...
+# Subtest: terminal activity stays silent in pipes and stops its timer on completion
+ok 129 - terminal activity stays silent in pipes and stops its timer on completion
+  ---
+  duration_ms: 0.4756
+  type: 'test'
+  ...
+# Subtest: real HTTP/stdio round trip exposes only selected tools, denies other tools and cleanly handles upstream crash
+ok 130 - real HTTP/stdio round trip exposes only selected tools, denies other tools and cleanly handles upstream crash
+  ---
+  duration_ms: 2283.4707
+  type: 'test'
+  ...
+1..130
+# tests 130
+# suites 0
+# pass 130
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 30684.3873

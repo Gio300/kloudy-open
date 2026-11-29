@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: actual native server consent -> SDK whoami -> durable profile -> refresh -> MCP tools -> logout retains membership
+ok 1 - actual native server consent -> SDK whoami -> durable profile -> refresh -> MCP tools -> logout retains membership
+  ---
+  duration_ms: 373.0851
+  type: 'test'
+  ...
+# Subtest: lost refresh response persists uncertainty, never reuses refresh and fresh consent keeps permanent member
+ok 2 - lost refresh response persists uncertainty, never reuses refresh and fresh consent keeps permanent member
+  ---
+  duration_ms: 192.6985
+  type: 'test'
+  ...
+# Subtest: cancel, different member selection and failed revocation cannot silently replace or resume a profile
+ok 3 - cancel, different member selection and failed revocation cannot silently replace or resume a profile
+  ---
+  duration_ms: 345.2153
+  type: 'test'
+  ...
+# Subtest: supported host stdio framing forwards real account tools and never carries private tokens
+ok 4 - supported host stdio framing forwards real account tools and never carries private tokens
+  ---
+  duration_ms: 155.1732
+  type: 'test'
+  ...
+# Subtest: failure after issued credentials retains disabled revocation retry instead of hiding a live grant
+ok 5 - failure after issued credentials retains disabled revocation retry instead of hiding a live grant
+  ---
+  duration_ms: 230.0654
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1803.934
