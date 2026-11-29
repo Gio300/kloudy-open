@@ -1,0 +1,41 @@
+{
+  "serverCommit": "91e9fcb0193ddb62b8df52529a0713e4b7e4c46c",
+  "serverInputs": {
+    "src/email-account.mjs": "550148340db14d5003a2bfa6780524422b80f3123651d1df8414300a2ec7f597",
+    "src/website-auth.mjs": "1d38e3e97116f42659277f851eccea73b9a94b6caae446f85f9614f6c4f50c23",
+    "src/website-onboarding.mjs": "5a80473eedfb51a5ceffd6735893127d46b2e5ddfd7026ec2d04e0353dcbbe48",
+    "src/account-onboarding.mjs": "b90028049abb740e837be28ef0e1a53289c7fc6e59665a1c17f7dd82ce84499f",
+    "src/onboarding-store.mjs": "4b5f1d0771d0fd26fe9dc2624cf17e0302df7dbb9bd456cdd7922db5845e8867",
+    "src/mcp-oauth-core.mjs": "b7138d204513cbdc7de7c6c3461bf653dfdfa07cb76c94c13b7c80ddd9ed1cf8",
+    "src/mcp-oauth-http.mjs": "a1b02653bd8866b683b0bf9c4663c82581109c0e6a8f13b3e8df2778eeb28d14",
+    "src/mcp-oauth-page.mjs": "8e78ad4dca4fb38bddb30b03134a79a671ebbd60c1380a605b826364d0b13d5e",
+    "build/onboarding-host/runtime/team-relay.mjs": "2295e2cc01caa7a8ba1cf94205997e4ccf68fa0f34cc47fc301df98ba8c85672"
+  },
+  "clientProductCommit": "57277c9b670b2ad10a232e34420bb23d993cdc8c",
+  "unchangedTar": "C:\\Users\\Flying Phoenix PCs\\Documents\\Codex\\2026-11-27\\task\\kloudy-permanent-device-client-package\\kloudy-1.0.4.tgz",
+  "tarSha256": "79b740552b8545a4cf15fb941dff8d57de4d28d5004fddba6b6b04d40308ba77",
+  "passed": 1,
+  "failed": 0,
+  "actualModules": [
+    "email provider protocol",
+    "JWT verifier",
+    "website session/MFA",
+    "canonical team/handle ownership",
+    "onboarding/recovery",
+    "explicit member enrollment",
+    "device consent/token",
+    "legacy MCP whoami",
+    "local MCP account entry"
+  ],
+  "fixtures": [
+    "external identity provider and its signed test identity",
+    "external verification/MFA mail delivery",
+    "offline storage transport",
+    "MCP protocol/public discovery frames"
+  ],
+  "browserRendered": false,
+  "liveIdentityProof": false,
+  "npmPublisherSource": "scripts/publish-npm-release.py",
+  "publisherSourceSha256": "ef99d1ceaa5bd1bbc4b834f5059df8a0681812125dee3cb7b2004a12b92397af",
+  "publisherCredentialRead": false
+}
