@@ -11,12 +11,13 @@ test('packaged client joins actual owner HTTP/core/store: approve, restart, stan
  const {ownerDeviceHarness}=await import(pathToFileURL(resolve(source,'test/owner-device-harness.mjs')).href);
  const f=ownerDeviceHarness(t),records=new Map();let selected='saved-bot';
  const store={transaction:async fn=>fn({get:p=>records.get(p),set:(p,s)=>records.set(p,structuredClone(s)),names:()=>[...records.keys()],selected:()=>selected,select:p=>{selected=p;}})};
- const requests=[];
+ const requests=[];let loseRefresh=false,lostAccess;
  const fetcher=async(url,o)=>{
   const u=new URL(url);assert.equal(u.origin,'https://kloudy.ai');
   const form=o.headers['content-type']==='application/x-www-form-urlencoded',body=form?Object.fromEntries(new URLSearchParams(o.body)):JSON.parse(o.body);
   requests.push({path:u.pathname,operation:body.operation});
   const r=await f.request(u.pathname,body,{headers:o.headers,form});
+  if(loseRefresh&&u.pathname.endsWith('/token')&&body.grant_type==='refresh_token'){loseRefresh=false;lostAccess=r.value.access_token;throw Error('Lost response after committed refresh');}
   return new Response(r.response.body,{status:r.response.statusCode,headers:r.response.headers});
  };
  const session=()=>createDeviceSession({store,fetcher,clock:f.clock,deviceLabel:'Owned test PC'});
@@ -44,7 +45,8 @@ test('packaged client joins actual owner HTTP/core/store: approve, restart, stan
  const calls=requests.length;await assert.rejects(()=>teamCommand(['team','remove','alpha','--profile','my-pc'],{session:reopened,fetcher,output:()=>{}}),/not an active/);assert.equal(requests.length,calls+1);
  const access=await reopened.ready('my-pc'),mcp=await f.request('/api/mcp',{}, {headers:{authorization:'Bearer '+access}});
  assert.equal(mcp.response.statusCode,401);assert.equal(mcp.next,false);
+ f.advance(300);loseRefresh=true;await assert.rejects(()=>reopened.ready('my-pc',{expectedDeviceId:first.device_id}));assert.equal(records.get('my-pc').status,'renewal_pending');assert.ok(lostAccess);
  await reopened.logout('my-pc',{expectedDeviceId:first.device_id});
- const denied=await f.request('/api/account/device',{operation:'whoami'},{headers:{authorization:'Bearer '+access}});
+ const denied=await f.request('/api/account/device',{operation:'whoami'},{headers:{authorization:'Bearer '+lostAccess}});
  assert.equal(denied.response.statusCode,401);assert.equal(records.get('my-pc').status,'signed_out');assert.equal(selected,'saved-bot');
 });

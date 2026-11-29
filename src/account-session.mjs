@@ -163,7 +163,7 @@ export function createAccountSession({store,fetcher=fetch,clock=()=>Math.floor(D
  });}
  async function logout(p,{expectedDeviceId}={}){check(p);if(expectedDeviceId!==undefined&&(!ownerDevice||typeof expectedDeviceId!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(expectedDeviceId)))throw Error('Use the exact reviewed trusted device.');return store.transaction(async tx=>{
   let s=tx.get(p);checkKind(s);
-  if(expectedDeviceId!==undefined&&(s?.identity?.device_id!==expectedDeviceId||s.device_code||!['connected','logout_pending','signed_out'].includes(s.status)))throw Error('The displayed device changed. Refresh before signing out.');
+  if(expectedDeviceId!==undefined&&(s?.identity?.device_id!==expectedDeviceId||s.device_code||!['connected','renewal_pending','logout_pending','signed_out'].includes(s.status)))throw Error('The displayed device changed. Refresh before signing out.');
   s=remember(s);if(s?.device_code)return cancelWithin(p,s,tx);if(!s||!s.refresh_token&&!s.access_token){if(tx.selected()===p)tx.select(null);return {profile:p,state:'signed_out'};}
   tx.set(p,{...s,status:'logout_pending'});try{await revoke(s);}catch{fail('logout_pending');}
   tx.set(p,{...retained(s),status:'signed_out'});if(tx.selected()===p)tx.select(null);return {profile:p,state:'signed_out',server_revoked:true};
