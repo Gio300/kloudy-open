@@ -1,4 +1,5 @@
 import {readFileSync} from 'node:fs';
+import {lstat,open} from 'node:fs/promises';
 const packageVersion=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8')).version;
 import {Client} from '@modelcontextprotocol/sdk/client/index.js';
 import {StreamableHTTPClientTransport} from '@modelcontextprotocol/sdk/client/streamableHttp.js';
@@ -16,20 +17,47 @@ export function forwardedCapabilities(value={}){
  const mimeTypes=Array.isArray(ui?.mimeTypes)?ui.mimeTypes.filter(x=>x==='text/html;profile=mcp-app'):[];
  return mimeTypes.length?{experimental:{'io.modelcontextprotocol/ui':{mimeTypes:[...new Set(mimeTypes)]}}}:{};
 }
-export async function connectRemote({key=process.env.KLOUDY_MCP_TOKEN,fetcher=fetch,capabilities={}}={}){
- if(key!==undefined&&!/^\S{20,512}$/.test(key))throw Error('Invalid key');
+async function remoteCredential(options){
+ const key=Object.hasOwn(options,'key')?options.key:process.env.KLOUDY_MCP_TOKEN;
+ const connection=Object.hasOwn(options,'connection')?options.connection:process.env.KLOUDY_CONNECTION;
+ if(connection===undefined){if(key!==undefined&&!/^\S{20,512}$/.test(key))throw Error('Invalid key');return {key};}
+ if(key!==undefined)throw Error('Choose one remote credential source.');
+ try{
+  if(typeof connection!=='string'||!connection.trim()||connection.length>4096||connection.includes('\0'))throw Error();
+  if(!(await lstat(connection)).isFile())throw Error();
+  const handle=await open(connection,'r');let value;
+  try{
+   const stat=await handle.stat();if(!stat.isFile()||stat.size>16384)throw Error();
+   const bytes=Buffer.alloc(16385);let length=0;
+   while(length<bytes.length){const {bytesRead}=await handle.read(bytes,length,bytes.length-length,null);if(!bytesRead)break;length+=bytesRead;}
+   if(length>16384)throw Error();
+   value=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes.subarray(0,length)));
+  }finally{await handle.close();}
+  if(!value||Array.isArray(value)||typeof value!=='object'||value.endpoint!==REMOTE||
+   typeof value.access_token!=='string'||! /^[\x21-\x7e]{20,128}$/.test(value.access_token)||
+   !Number.isSafeInteger(value.expires_at)||value.expires_at<=Math.floor(Date.now()/1000)||
+   Object.hasOwn(value,'credential')&&value.credential!==value.access_token)throw Error();
+  return {key:value.access_token,expires:value.expires_at};
+ }catch{throw Error('Private remote connection is unavailable or invalid.');}
+}
+const redact=(value,key)=>!key?value:typeof value==='string'?value.replaceAll(key,'[redacted]'):Array.isArray(value)?value.map(x=>redact(x,key)):value&&typeof value==='object'?Object.fromEntries(Object.entries(value).map(([k,v])=>[k,redact(v,key)])):value;
+async function connectUsing(credential,fetcher,capabilities={}){
+ if(credential.expires!==undefined&&credential.expires<=Math.floor(Date.now()/1000))throw Error('Private remote connection expired.');
  const client=new Client({name:'kloudy',version:packageVersion},{capabilities:forwardedCapabilities(capabilities)});
- const transport=new StreamableHTTPClientTransport(new URL(REMOTE),{requestInit:{headers:key?{Authorization:'Bearer '+key}:{},redirect:'error'},fetch:(url,options)=>fetcher(url,{...options,redirect:'error'}),reconnectionOptions:{maxRetries:0}});
+ const transport=new StreamableHTTPClientTransport(new URL(REMOTE),{requestInit:{headers:credential.key?{Authorization:'Bearer '+credential.key}:{},redirect:'error'},fetch:(url,options)=>fetcher(url,{...options,redirect:'error'}),reconnectionOptions:{maxRetries:0}});
  transports.set(client,transport);
  try{await client.connect(transport,{timeout:25000});return client;}catch(e){await client.close().catch(()=>{});throw e;}
 }
+export async function connectRemote(options={}){return connectUsing(await remoteCredential(options),options.fetcher??fetch,options.capabilities);}
 export async function askRemote(question,options){
  if(typeof question!=='string'||!question.trim()||question.length>1000)throw Error('Use a question of 1–1000 characters');
- const client=await connectRemote(options);
- try{return await client.callTool({name:'kloudy',arguments:{operation:'ask',goal:question}},undefined,{timeout:25000});}finally{await client.close();}
+ options??={};const credential=await remoteCredential(options),client=await connectUsing(credential,options.fetcher??fetch);
+ try{return redact(await client.callTool({name:'kloudy',arguments:{operation:'ask',goal:question}},undefined,{timeout:25000}),credential.key);}finally{await client.close();}
 }
 export async function serveRemote(options={}){
- const connect=options.connect??connectRemote,enabled=autoupdateEnabled(options.autoupdate??process.env.KLOUDY_MCP_AUTOUPDATE);
+ const credential=options.connect?null:await remoteCredential(options);
+ // One credential identity for capability negotiation and every session reconnect.
+ const connect=options.connect??(next=>connectUsing(credential,next.fetcher??fetch,next.capabilities)),enabled=autoupdateEnabled(options.autoupdate??process.env.KLOUDY_MCP_AUTOUPDATE);
  let remote=await connect({...options,capabilities:{}}),ready=Promise.resolve(),closed=false,reconnecting,pendingChooser,requestGoal;
  const attachment=options.websiteReturn??(options.connect?null:new WebsiteSelectionReturn());
  const upstream=remote.getServerCapabilities(),capabilities={};
@@ -49,7 +77,7 @@ export async function serveRemote(options={}){
   void ready.catch(()=>{});
  };
  const invoke=async(method,params)=>{
-  await ready;const current=remote,run=client=>method==='callTool'?client.callTool(params,undefined,{timeout:25000}):client[method](params);
+  await ready;const current=remote,run=async client=>redact(await (method==='callTool'?client.callTool(params,undefined,{timeout:25000}):client[method](params)),credential?.key);
   try{return await run(current);}catch(error){
    // Preserve 0.4.5's opt-in recovery: only an established HTTP session's explicit 404 permits one retry.
    if(!enabled||error.code!==404||!transports.get(current)?.sessionId)throw error;
