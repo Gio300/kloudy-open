@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 import {waitForAccountApproval} from './account-wait.mjs';
 export const ACCOUNT_HELP=`Connect once; your approved device and bot membership stay saved.
 npx kloudy@latest device login --profile my-pc --name "My PC"  Sign in and trust this device
+npx kloudy@latest device renew --profile my-pc     Confirm your sign-in again; keep this device
 npx kloudy@latest connect --profile my-bot --code ABCDE-23456  Connect a bot using its five-minute team code
 npx kloudy@latest mcp                            Reopen the selected saved bot connection
 npx kloudy@latest mcp --profile my-bot             Use one saved bot in an MCP host

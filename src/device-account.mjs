@@ -1,5 +1,5 @@
 import {createAccountStore} from './account-store.mjs';
-import {createAccountSession,DEVICE_RESOURCE} from './account-session.mjs';
+import {createAccountSession,DEVICE_RESOURCE,AccountError} from './account-session.mjs';
 import {join,isAbsolute} from 'node:path';
 
 const operations=new Set(['whoami','devices','team','revoke_device','remove_bot']);
@@ -16,6 +16,7 @@ export async function ownerDeviceCall(access,operation,input,{fetcher=fetch}={})
  const reader=response.body.getReader(),chunks=[];let size=0;
  try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>65536)throw Error('Device response too large.');chunks.push(value);}}finally{await reader.cancel().catch(()=>{});reader.releaseLock();}
  let value;try{value=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{throw Error('Invalid device response.');}
+ if(response.status===401&&value?.error==='reauthentication_required')throw new AccountError('reauthentication_required');
  if(!response.ok||value?.ok!==true)throw Error(response.status===401||response.status===403?'This device is not trusted or its connection was revoked. Sign in on the device again.':response.status===409?'The team changed. Read it again before repeating that action.':'Device action was not confirmed. Read current state before retrying.');
  return value;
 }
@@ -25,5 +26,10 @@ export function deviceAccountRoot(localAppData=process.env.LOCALAPPDATA){
  return join(localAppData,'Kloudy','DeviceAccounts');
 }
 export function createDeviceSession({store,fetcher,deviceLabel,...options}={}){
- return createAccountSession({...options,kind:'owner_device',deviceLabel,store:store??createAccountStore({root:deviceAccountRoot()}),fetcher,identify:token=>deviceIdentity(token,{fetcher})});
+ const session=createAccountSession({...options,kind:'owner_device',deviceLabel,store:store??createAccountStore({root:deviceAccountRoot()}),fetcher,identify:token=>deviceIdentity(token,{fetcher})});
+ return {...session,async call(profile,operation,input,readyOptions){
+  let token;
+  try{return await ownerDeviceCall(async()=>token=await session.ready(profile,readyOptions),operation,input,{fetcher});}
+  catch(e){if(e?.code==='reauthentication_required'&&token)await session.markReauthentication(profile,token);throw e;}
+ }};
 }

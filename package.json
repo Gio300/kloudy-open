@@ -1,6 +1,6 @@
 {
   "name": "kloudy",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "Ask for Kloudy: CLI, MCP and SDK clients for the same scoped engine session.",
   "type": "module",
   "license": "Apache-2.0",

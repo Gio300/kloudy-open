@@ -8,7 +8,7 @@ const id=x=>typeof x==='string'&&/^[a-z0-9][a-z0-9_-]{0,47}$/.test(x);
 const uuid=x=>typeof x==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(x);
 export function parseTeamArgs(args){
  const [group,action,...rest]=args;
- if(group==='device'?!['login','status','list','profiles','logout','cancel','remove'].includes(action):group==='team'?!['list','remove','join'].includes(action):true)throw Error('Use device login|status|list|profiles|logout|cancel|remove, or team list|remove|join.');
+ if(group==='device'?!['login','renew','status','list','profiles','logout','cancel','remove'].includes(action):group==='team'?!['list','remove','join'].includes(action):true)throw Error('Use device login|renew|status|list|profiles|logout|cancel|remove, or team list|remove|join.');
  if(action==='profiles'&&rest.length)throw Error('device profiles does not accept options.');
  let profile,name,code,target;
  for(let i=0;i<rest.length;i++){
@@ -31,14 +31,16 @@ export async function teamCommand(args,{store,fetcher,output=console.log,session
  const s=session??(bot?createAccountSession({store:store??createAccountStore(),fetcher,identify:token=>accountIdentity(token,{fetcher})}):createDeviceSession({store,fetcher,deviceLabel:o.name}));
  if(o.action==='profiles'){const saved=await s.profiles();output(JSON.stringify(s.scrub(saved)));return saved;}
  const profile=o.profile??await s.chosen();
+ const call=(operation,input)=>s.call&&ownerCall===ownerDeviceCall?s.call(profile,operation,input):ownerCall(()=>s.ready(profile),operation,input,{fetcher});
  let result;
- if(o.group==='device'&&o.action==='login'){
+ if(o.group==='device'&&['login','renew'].includes(o.action)){
   const saved=(await s.profiles()).profiles.find(p=>p.profile===profile);
-  if(saved?.kind==='owner_device'&&saved.state==='connected'){result=await deviceIdentity(await s.ready(profile),{fetcher});output('Signed in on this trusted device.');return result;}
-  const pending=await s.beginDevice(profile);
-  output('Open '+pending.verification_uri_complete+'\nChoose Trust this device. Waiting for your approval.\nCode: '+pending.user_code);
+  let renew=o.action==='renew'||saved?.state==='reauthentication_required';
+  if(!renew&&saved?.kind==='owner_device'&&saved.state==='connected'){try{result=await call('whoami');output('Signed in on this trusted device.');return result;}catch(e){if(e?.code!=='reauthentication_required')throw e;renew=true;}}
+  const pending=renew?await s.beginReauthentication(profile,{expectedDeviceId:saved?.device_id}):await s.beginDevice(profile);
+  output('Open '+pending.verification_uri_complete+'\n'+(renew?'Confirm your sign-in to renew this same device.':'Choose Trust this device.')+' Waiting for your approval.\nCode: '+pending.user_code);
   result=await waitForAccountApproval(s,profile,pending,{...waitOptions,signal});
-  output(result.state==='connected'?'Device trusted and saved. You stay signed in until you sign out or remove this device.':result.waiting_stopped?'Stopped waiting. Your request stays saved. Run device status to resume.':JSON.stringify(result));return result;
+  output(result.state==='connected'?'Device trusted and saved. Confirm your sign-in again every 30 days; your device identity stays the same.':result.waiting_stopped?'Stopped waiting. Your request stays saved. Run device status to resume.':JSON.stringify(result));return result;
  }
  if(o.group==='device'&&o.action==='cancel'){result=await s.cancelDevice(profile);output('Pending device sign-in cancelled.');return result;}
  if(o.group==='device'&&o.action==='logout'){result=await s.logout(profile);output(result.server_revoked?'Signed out on this device. Your team and bots remain.':'Already signed out.');return result;}
@@ -51,7 +53,6 @@ export async function teamCommand(args,{store,fetcher,output=console.log,session
   const client=await connect({access:()=>s.ready(profile),fetcher,scrub:s.scrub});
   try{const r=await client.callTool({name:'kloudy_connections',arguments:{operation:'invite_claim',input:{code:o.code}}});if(r.isError||r.structuredContent?.ok!==true)throw Error('Invitation was not confirmed. Check the code and saved bot connection.');result=r.structuredContent;output(JSON.stringify(s.scrub(result)));return result;}finally{await client.close().catch(()=>{});}
  }
- const call=(operation,input)=>ownerCall(()=>s.ready(profile),operation,input,{fetcher});
  if(o.group==='device')result=await call(o.action==='status'?'whoami':o.action==='list'?'devices':'revoke_device',o.action==='remove'?{device_id:o.target}:undefined);
  else if(o.action==='list')result=await call('team');
  else{

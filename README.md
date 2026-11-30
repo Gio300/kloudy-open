@@ -474,3 +474,7 @@ Website return attachment (0.4.8): show_visual_setup_choices retains the visible
 ### Supported account host
 
 Use the native stdio client with Windows protected storage, or a host's supported authenticated Kloudy connector. Loading a public HTTPS discovery connector or a skill does not sign a bot in. Pairing, device management and external invitations require their corresponding deployed server routes; a source build alone is not a live approval.
+
+### Renew this trusted device
+
+Your device identity and team stay saved. Every 30 days, confirm a fresh sign-in on the first-party website with `npx kloudy@latest device renew --profile my-pc`. The code requests renewal of this exact device; it cannot add another member. `device status` finishes the approved request. `device cancel` cancels only that request; `device logout` revokes this device connection. If renewal delivery was uncertain, cancel the request and run `device renew` to recover the same device through fresh approval. No secret is copied into the browser or command line.
