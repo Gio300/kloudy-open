@@ -1,0 +1,13 @@
+{
+  "server_tree": "C:\\Users\\Flying Phoenix PCs\\BotBar2-mcp-handle-client-release",
+  "server_head": "7b551923aa2160ab88ce30224422d20a79988a66",
+  "hashes": {
+    "src/mcp-oauth-core.mjs": "d32f8ad32ec7e5d0174c9801d8340adbc6455027eade5e29e21ce301d3578c35",
+    "src/mcp-oauth-http.mjs": "8cf2ea2f622ab01d40d40fa945a0e0aaf537eaa081c44348afd0c9bce6902fa7",
+    "src/team-relationships-store.mjs": "016a8710dac1a1e2474a72fd08a01dade84d3d20dff8478cdedb541f142254c5"
+  },
+  "client_runtime_commit": "c89f57a7abcb0890d4553155394cf51804431e1d",
+  "artifact_sha256": "0d1903c187b4c75941dbec53294e1b5f2891b94a529f3966f4fcd76af8728ec5",
+  "runtime_artifact_unchanged": true,
+  "owner_account_source": "existing GET /api/customer/team account_id"
+}

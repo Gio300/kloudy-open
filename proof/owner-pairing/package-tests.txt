@@ -1,0 +1,231 @@
+Γ£ö native callback binds exact listener, issuer, state and one valid return (116.8338ms)
+Γ£ö native deny and timeout have no accepted code (39.7052ms)
+Γ£ö explicit profile arguments never accept credential or alternate origin (0.5906ms)
+Γ£ö host config contains a pinned profile, no credentials, and never edits a host (2.6056ms)
+Γ£ö Windows native custody survives independent instances, hides plaintext and serializes changes (21617.3002ms)
+Γ£ö only a definitive OAuth400 pending response permits another device poll (2.5943ms)
+Γ£ö Windows uppercase inherited PSMODULEPATH cannot override protected native helper modules (9402.1302ms)
+Γ£ö pair code normalization rejects credentials, alternate origins and whitespace (0.4585ms)
+Γ£ö terminal signup and device login return only owner verification; completion is explicit status (2.2478ms)
+Γ£ö explicit local account switch drains the original action and never replays it under another identity (35.1719ms)
+Γ£ö account recovery tool stays discoverable when initialized upstream tools/list later fails (5.0404ms)
+Γ£ö terminal pair accepts only a public website code and returns an unapproved match (1.2515ms)
+Γ£ö real client results drive status without leaking tool names, arguments or credentials (2.1493ms)
+Γ£ö display failures never repeat an action; exceptions restore activity (0.6178ms)
+Γ£ö overlapping reads do not clear the busy status prematurely (1.2992ms)
+Γ£ö inline approval hides engine token, binds exact selection and blocks expiry/replays/wrong order (3.2531ms)
+Γ£ö incomplete approvals never render an actionable ticket (0.1727ms)
+Γ£ö mixed-source approval returns to its bound connection, never the default connection (0.3064ms)
+Γ£ö npx entry help lists the bots command (776.0629ms)
+Γ£ö legacy help lists bots (556.5678ms)
+Γ£ö offline search reads the bundled snapshot (435.3511ms)
+Γ£ö offline get returns a bundled OSS row (406.451ms)
+Γ£ö legacy bots get reads the same bundled OSS row (519.9823ms)
+Γ£ö live get 404 falls back to the bundled OSS row (98.4545ms)
+Γ£ö fail-closed filter drops key-gated, NGC, and non-permissive rows (1.4052ms)
+Γ£ö bundled snapshot includes hf rows, no ollama kind, and no x-same-model-as (24.8009ms)
+Γ£ö offline search can find an hf row and get prints connect steps without downloading (673.4508ms)
+Γ£ö repeated --modality is OR; --all-modalities is AND; primary is a sort hint only (0.6208ms)
+Γ£ö bundled 1.0 snapshot is the full passing A/B plus OSS/HF set (40.4322ms)
+Γ£ö same result retains supported card metadata and a visible HTTPS link; goal never enters URL (2.0713ms)
+Γ£ö text-only hosts still receive link and pending lookup preserves exact selection (0.4242ms)
+Γ£ö invalid locator fields cannot insert credentials or arbitrary URLs (1.1349ms)
+Γ£ö SDK narrows through the engine and returns one definition without exposing binding metadata (1.4821ms)
+Γ£ö call cannot invoke an unselected tool and selected execution preserves explicit approval (3.0802ms)
+Γ£ö empty toolbox and no discovery never expand into a catalog dump (0.6287ms)
+Γ£ö unexpected multiple definitions, unsafe origins and bearer redirects fail closed (24.1651ms)
+Γ£ö empty toolbox returns the accepted engine source card without execution or private metadata (0.3977ms)
+Γ£ö connections in the same directory retain independent sessions for mixed strings (73.0235ms)
+Γ£ö conversation request enforces exact ownership namespace, revision and engine size limits (2.5072ms)
+Γ£ö metadata-only replay never claims a fresh context or grants permission (0.5424ms)
+Γ£ö cross-project, transcript, executable display, malformed and permission-bearing decks rejected (0.1789ms)
+Γ£ö cards remain bounded plain-text context, not executable markup or authorization (0.1682ms)
+Γ£ö HTTPK performs one authenticated request, leaves no transcript in session state and never retries conflicts (5.2658ms)
+Γ£ö hosted MCP maps conversation to existing method and validates its returned context (4.0913ms)
+Γ£ö CLI crosses a real HTTP boundary, stores only session metadata and returns exit codes (1188.018ms)
+Γ£ö local MCP invokes the same scoped conversation client through one advertised tool (13.1379ms)
+Γ£ö all six clients merge without losing other settings across Windows, macOS and Linux layouts (771.7852ms)
+Γ£ö decline, malformed config, and an existing Kloudy entry never change a file (62.286ms)
+Γ£ö JSONC comments survive; a race during consent is preserved; key stays out of reports (53.1678ms)
+Γ£ö a clean home is a no-op; default consent never writes (6.6707ms)
+Γ£ö feedback payload keeps only anonymous fields (2.4116ms)
+Γ£ö offline queue flushes on the next feedback command (24.4918ms)
+Γ£ö score cache is used for about 24h and misses fall back (14.2846ms)
+Γ£ö recommend applies fetched overrides and keeps bundled order when offline (212.5248ms)
+Γ£ö aggregation applies the weekly thresholds and drops goal text (3.2863ms)
+Γ£ö aggregation script writes feedback-scores.json (669.8922ms)
+Γ£ö hosted query forwards discovery scope without executing or assembling tools (1.9392ms)
+Γ£ö confirmation requires exact binding and explicit user source without fabricating approval (34.7901ms)
+Γ£ö assembly forwards only explicit IDs, preserves arguments, and never calls a tool (2.1045ms)
+Γ£ö one hosted MCP door exposes assembly without forwarding a whole server list (0.7481ms)
+Γ£ö hosted adapter carries exact selections and engine greeting without adding execution (0.3728ms)
+Γ£ö HTTPK client keeps one selection and checks receipt after an uncertain call without retrying it (15.204ms)
+Γ£ö hosted MCP wallet uses the same single HTTPK and cannot request transfer execution (0.8681ms)
+Γ£ö IDE installation preserves other servers, adds one Kloudy and is repeatable (65.0149ms)
+Γ£ö clean workspace greeting names relevant catalog tools without reading secrets or needing a connection (63.1788ms)
+Γ£ö MCP attach intent and prompt greet before attempting a missing engine session (25.2992ms)
+Γ£ö global installers cover four IDEs, keep project files untouched and never embed bearer values (81.9029ms)
+Γ£ö one MCP door discovers host-configured models without accepting a model-supplied endpoint (27.2033ms)
+Γ£ö MCP advertises one entry then only the selected singular tool (5.9577ms)
+Γ£ö MCP Apps negotiates an inline resource and routes one exact approval without model-visible token (10.0724ms)
+Γ£ö discovery is bounded, deduplicated and never makes an inference (24.2421ms)
+Γ£ö local Ollama runs one bounded call only for a locally installed model (1.7695ms)
+Γ£ö remote and local proxy generation require explicit provider-charge permission before network (0.81ms)
+Γ£ö local Ollama cloud aliases cannot silently incur provider charges (1.4203ms)
+Γ£ö key resolver refreshes for every call; upstream errors and secrets never echo (2.4505ms)
+Γ£ö malformed, oversized, empty, missing-model and transient responses fail without retries (5.5727ms)
+Γ£ö unsafe URLs and key references fail before connection (0.3877ms)
+Γ£ö host negotiation cannot smuggle approval or surface changes (1.3799ms)
+Γ£ö an authorized remote request stays bounded and does not retry an uncertain completion (0.4624ms)
+Γ£ö IDE SDK defaults autonomous and waits for engine acknowledgment before routing (1.6028ms)
+Γ£ö unacknowledged mode fails before any selection or execution (1.6531ms)
+Γ£ö autonomous clients never manufacture approvals for older engine writes (0.4389ms)
+Γ£ö CLI exposes no approval command or confirm switch even without a connection (2367.0854ms)
+Γ£ö chain, wallet and BWW use singular engine selections with stable caller replay key (26.5599ms)
+Γ£ö invalid chain/BWW/amount/extra fields fail before any connection (0.8096ms)
+Γ£ö hosting and pairing preserve authoritative inactive flags and never fabricate a QR (0.7838ms)
+Γ£ö BWW requested fragments preserve provider opt-in and advertisement attribution (0.2163ms)
+Γ£ö active receipt prevents another action and uncertain submission is never retried (0.9128ms)
+Γ£ö public reader uses the canonical AWS door without credential or account calls (34.1203ms)
+Γ£ö public reading rejects embedded credentials, executable URLs and malformed responses (1.4002ms)
+Γ£ö cards never become execution grants or permit arbitrary path traversal (1.633ms)
+Γ£ö starter creates runnable public examples and refuses to overwrite an existing project (34.1807ms)
+Γ£ö KLDY client sends tiny scoped queries on the existing HTTPK session without tools/call (60.8374ms)
+Γ£ö KLDY validation rejects over-budget, extra scope, elevated permissions and schema dumps (1.1038ms)
+Γ£ö keyword map covers all 44 kloudy 1.0 modalities (74.7045ms)
+Γ£ö multi-part goals decompose before matching (3.1338ms)
+Γ£ö unmatched parts are kept (191.9026ms)
+Γ£ö ranking is deterministic: class A, then B, then O, then primary, hits, score, and index (5.5343ms)
+Γ£û the same goal returns the same stack from the bundled catalog (161.4354ms)
+Γ£û recommend --json is parseable and stack matches it (1648.854ms)
+Γ£û help and agents are visible on first contact (0.8018ms)
+Γ£û the watch goal splits device needs and does not fill gaps with audio tools (255.717ms)
+Γ£ö phone calls stay audio and bare phone does not (169.857ms)
+Γ£ö limit caps each part and reports candidatesTotal (1.0419ms)
+Γ£ö stackId is a stable hash of parts and chosen bot ids (94.3851ms)
+Γ£ö recommend --limit is shared by entry and legacy (1413.2807ms)
+Γ£ö score overrides demote, exclude, and boost inside class order (1.9091ms)
+Γ£ö unset / text: resource delivery and error semantics (32.8752ms)
+Γ£ö unset / apps: resource delivery and error semantics (3.2833ms)
+Γ£ö off / text: resource delivery and error semantics (2.1507ms)
+Γ£ö off / apps: resource delivery and error semantics (2.4655ms)
+Γ£ö meta / text: resource delivery and error semantics (2.845ms)
+Γ£ö meta / apps: resource delivery and error semantics (1.7828ms)
+Γ£ö notify / text: resource delivery and error semantics (1.9968ms)
+Γ£ö notify / apps: resource delivery and error semantics (2.6038ms)
+Γ£ö invalid / text: resource delivery and error semantics (1.643ms)
+Γ£ö invalid / apps: resource delivery and error semantics (2.2648ms)
+Γ£ö never advertises upstream-unsupported resources or unserviceable client capabilities (1.9388ms)
+Γ£ö ambiguous tool failure is never retried or turned into provider execution (5.9922ms)
+Γ£ö off: established-session 404 recovery remains opt-in and bounded (27.3651ms)
+Γ£ö meta: established-session 404 recovery remains opt-in and bounded (6.16ms)
+Γ£ö notify: established-session 404 recovery remains opt-in and bounded (2.7208ms)
+Γ£ö templates use observed state and unknown never becomes success (1.6685ms)
+Γ£ö slots are bounded, non-recursive, and cannot supply status or templates (0.3611ms)
+Γ£ö SDF SDK rejects unknown versions, execution claims and invalid structure (45.2113ms)
+Γ£ö card-list conversion reports unreadable pages, preserves order and avoids duplicate reads (1.3773ms)
+Γ£ö SDF index adapter bounds expiry, retains source hash and refuses invented provenance (1.2831ms)
+Γ£ö deduplicated definitions retain both owned actions and require exact selection when ambiguous (37.8762ms)
+Γ£ö saved mixed MCP/SDK/CLI intents reselect, deduplicate and isolate projects; no action calls (68.0471ms)
+Γ£ö string calls use the exact source route and reject changed sessions before execution (33.1878ms)
+Γ£ö expired/missing selections fail without returning a partial toolbox; dormant definitions are pruned (31.8337ms)
+Γ£ö MCP activity follows overlapping real calls without exposing arguments (0.7627ms)
+Γ£ö failed calls signal error and broken observers cannot prevent execution (1.0614ms)
+Γ£ö wallet uses existing HTTPK session and never accepts a payable or executed preview (27.8263ms)
+Γ£ö MCP wallet stays inside the one advertised tool and returns explicit preview (15.4117ms)
+Γ£ö terminal activity stays silent in pipes and stops its timer on completion (0.3606ms)
+Γ£ö real HTTP/stdio round trip exposes only selected tools, denies other tools and cleanly handles upstream crash (1418.0856ms)
+Γä╣ tests 137
+Γä╣ suites 0
+Γä╣ pass 133
+Γä╣ fail 4
+Γä╣ cancelled 0
+Γä╣ skipped 0
+Γä╣ todo 0
+Γä╣ duration_ms 31858.9632
+
+Γ£û failing tests:
+
+test at test\recommend.test.mjs:91:1
+Γ£û the same goal returns the same stack from the bundled catalog (161.4354ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  '1.0.5' !== '1.0.4'
+  
+      at TestContext.<anonymous> (file:///C:/Users/Flying%20Phoenix%20PCs/kloudy-open-owner-pairing/test/recommend.test.mjs:97:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '1.0.5',
+    expected: '1.0.4',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\recommend.test.mjs:123:1
+Γ£û recommend --json is parseable and stack matches it (1648.854ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  '1.0.5' !== '1.0.4'
+  
+      at TestContext.<anonymous> (file:///C:/Users/Flying%20Phoenix%20PCs/kloudy-open-owner-pairing/test/recommend.test.mjs:137:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '1.0.5',
+    expected: '1.0.4',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\recommend.test.mjs:157:1
+Γ£û help and agents are visible on first contact (0.8018ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  '1.0.5' !== '1.0.4'
+  
+      at TestContext.<anonymous> (file:///C:/Users/Flying%20Phoenix%20PCs/kloudy-open-owner-pairing/test/recommend.test.mjs:159:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '1.0.5',
+    expected: '1.0.4',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\recommend.test.mjs:191:1
+Γ£û the watch goal splits device needs and does not fill gaps with audio tools (255.717ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  '1.0.5' !== '1.0.4'
+  
+      at TestContext.<anonymous> (file:///C:/Users/Flying%20Phoenix%20PCs/kloudy-open-owner-pairing/test/recommend.test.mjs:195:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '1.0.5',
+    expected: '1.0.4',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,15 @@
+Γ£ö six Windows editor entries install the real managed MCP command with explicit per-editor consent (132.8426ms)
+Γ£ö public-to-account migration is explicit and refuses custom endpoint, headers and saved profile shapes (141.5405ms)
+Γ£ö CLI setup is offline guidance with no app launch or saved-profile writes (1002.833ms)
+Γ£ö actual MCP initialize/setup does not authorize, open or repeat; explicit signup retains existing approval contract (28.5498ms)
+Γ£ö a restarted saved bot remains selected and normal tool responses contain no onboarding promotion (5.3243ms)
+Γ£ö restarted bare MCP restores the exact selected saved bot; an owner profile is never sent as a bot bearer (50.1774ms)
+Γ£ö pending owner approval completes in native host without repeated model tool calls and updates tools only after verification (1015.4345ms)
+Γä╣ tests 7
+Γä╣ suites 0
+Γä╣ pass 7
+Γä╣ fail 0
+Γä╣ cancelled 0
+Γä╣ skipped 0
+Γä╣ todo 0
+Γä╣ duration_ms 1934.7109

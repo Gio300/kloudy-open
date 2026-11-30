@@ -1,0 +1,13 @@
+Γ£ö owner-started pairing binds selected member and connects the same bare MCP session after separate approval (189.1899ms)
+Γ£ö pair claim lost ACK permits exact reopened retry; token lost ACK still cannot repeat (89.4768ms)
+Γ£ö pair wrong code, claimant/profile, expired and denied requests cannot connect or silently rebind (119.3387ms)
+Γ£ö pair cancellation after uncertain claim fences exact retry without affecting another pending request (164.9537ms)
+Γ£ö actual Windows DPAPI pairing claim survives lost ACK and independent reopen before approved native MCP (33741.3704ms)
+Γä╣ tests 5
+Γä╣ suites 0
+Γä╣ pass 5
+Γä╣ fail 0
+Γä╣ cancelled 0
+Γä╣ skipped 0
+Γä╣ todo 0
+Γä╣ duration_ms 34626.8195

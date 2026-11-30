@@ -1,0 +1,42 @@
+{
+  "version": "1.0.8",
+  "base": "a6a89ac6f139e992381f99b00967314a5f0d4039",
+  "product_source": "338e342e76262ec0860c5d9d86ef7fe5c00e2c71",
+  "artifact": ".cache/ide-account-onboarding/kloudy-1.0.8.tgz",
+  "bytes": 1255221,
+  "sha256": "1b61fffc4613c6326d0d1db361ff12dcc2ee5e51a83167d480482fe3b8eabd55",
+  "integrity": "sha512-7vzBRjls/GkNXnab75Sl2lLDgHWn/mfc2bCDHJifkvlEdQFmFa5idnQI3215qCJt8H9qNeWYYoQG7AYL2r/6sQ==",
+  "packed_files": 67,
+  "source_tests": 15,
+  "packed_tests": 7,
+  "offline_release_tests": 4,
+  "unchanged_authority_modules": [
+    {
+      "path": "src/account-session.mjs",
+      "git_blob": "5fd9b163c265d0e7c2bd1ee99a807c831e1e7ae3"
+    },
+    {
+      "path": "src/account-store.mjs",
+      "git_blob": "fa2e9e0af9d2520f58632a81705a717ccea5bd39"
+    },
+    {
+      "path": "src/account-protected-state.ps1",
+      "git_blob": "1c55b9e43d79eb500e6e4715e3da3fb633de4724"
+    },
+    {
+      "path": "src/device-account.mjs",
+      "git_blob": "eee8b0f6fb76041a180fce1c5cb052d666b72531"
+    },
+    {
+      "path": "src/account-cli.mjs",
+      "git_blob": "2c69e8d50b4be39750b4b7d6ce549491e54197cb"
+    },
+    {
+      "path": "src/team-cli.mjs",
+      "git_blob": "a07c9ca9fcb399c147e2489526f6cd96bf8d9f43"
+    }
+  ],
+  "live_login": false,
+  "published": false,
+  "credential_access": false
+}

@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash,randomUUID} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {createAccountSession} from '../src/account-session.mjs';
+
+const source=process.env.KLOUDY_OWNER_SOURCE,legacy=process.env.KLOUDY_LEGACY_CLIENT;
+test('1.0.6 bot record restores and renews through exact retained 1.0.5 session with unchanged selection', {skip:!source||!legacy},async t=>{
+ const oldPath=resolve(legacy,'src/account-session.mjs');
+ assert.equal(createHash('sha256').update(readFileSync(oldPath)).digest('hex'),'f79e2ebcd09f3ca68afcf8e7048563af2d9ae2a48d15a3ca60fd81ae8b9d1d53');
+ const {createAccountSession:oldSession}=await import(pathToFileURL(oldPath).href);
+ const {ownerDeviceHarness}=await import(pathToFileURL(resolve(source,'test/owner-device-harness.mjs')).href);
+ const f=ownerDeviceHarness(t);let snapshot={rows:{},selected:null},refreshes=0;
+ const store=()=>({transaction:async fn=>{const tx=JSON.parse(JSON.stringify(snapshot));const result=await fn({get:p=>tx.rows[p],set:(p,s)=>{tx.rows[p]=s;},names:()=>Object.keys(tx.rows),selected:()=>tx.selected,select:p=>{tx.selected=p;}});snapshot=JSON.parse(JSON.stringify(tx));return result;}});
+ const fetcher=async(url,o)=>{const u=new URL(url);assert.equal(u.origin,'https://kloudy.ai');const form=o.headers['content-type']==='application/x-www-form-urlencoded',body=form?Object.fromEntries(new URLSearchParams(o.body)):JSON.parse(o.body);if(body.grant_type==='refresh_token')refreshes++;const r=await f.request(u.pathname,body,{headers:o.headers,form});return new Response(r.response.body,{status:r.response.statusCode,headers:r.response.headers});};
+ const identify=async token=>{const r=await f.api().authenticate(token);return {team_id:r.team.team_id,bot_id:r.bot.bot_id,handle:r.team.handle};};
+ const ownerOptions={owner:'alice',headers:{origin:'https://kloudy.ai'}};
+ const pair=await f.request('/api/customer/mcp-consent/pair/start',{request_id:randomUUID(),bot_id:'alpha',account_id:f.account('alice')},ownerOptions);assert.equal(pair.response.statusCode,200);
+ const fresh=createAccountSession({store:store(),fetcher,clock:f.clock,identify});
+ const pending=await fresh.pair('my-bot',pair.value.pairing_code);
+ const verified=await f.request('/api/auth/mcp/device/verify',undefined,{method:'GET',query:new URL(pending.verification_uri_complete).search.slice(1)});assert.equal(verified.response.statusCode,303);
+ const intent_id=new URL(verified.response.headers.location).searchParams.get('request');
+ const review=await f.request('/api/customer/mcp-consent/review',{intent_id,bot_id:'alpha'},ownerOptions);assert.equal(review.response.statusCode,200);
+ const approved=await f.request('/api/customer/mcp-consent/decision',{intent_id,review_id:review.value.review_id,approve:true},ownerOptions);assert.equal(approved.response.statusCode,200);
+ f.advance(5);assert.equal((await fresh.pollDevice('my-bot')).state,'connected');
+ const saved=JSON.parse(JSON.stringify(snapshot));assert.equal(saved.selected,'my-bot');assert.equal(saved.rows['my-bot'].kind,undefined);
+ assert.deepEqual(Object.keys(saved.rows['my-bot']).sort(),['access_token','client_device','client_id','expires_at','identity','refresh_token','status','version']);
+ assert.deepEqual(Object.keys(saved.rows['my-bot'].identity).sort(),['bot_id','handle','team_id']);assert.equal(saved.rows['my-bot'].version,1);
+ const restored=oldSession({store:store(),fetcher,clock:f.clock,identify});assert.equal(await restored.chosen(),'my-bot');assert.equal((await restored.profiles()).profiles[0].bot_id,'alpha');
+ const initial=await restored.ready('my-bot');assert.equal(initial,saved.rows['my-bot'].access_token);assert.equal(refreshes,0);assert.equal((await identify(initial)).bot_id,'alpha');
+ f.advance(90*86400);const refreshed=await oldSession({store:store(),fetcher,clock:f.clock,identify}).ready('my-bot');assert.notEqual(refreshed,initial);assert.equal(refreshes,1);assert.equal((await identify(refreshed)).bot_id,'alpha');assert.equal(snapshot.selected,'my-bot');assert.deepEqual(snapshot.rows['my-bot'].identity,saved.rows['my-bot'].identity);
+ const newAgain=createAccountSession({store:store(),fetcher,clock:f.clock,identify});assert.equal(await newAgain.chosen(),'my-bot');assert.equal(await newAgain.ready('my-bot'),refreshed);assert.equal(refreshes,1);
+});

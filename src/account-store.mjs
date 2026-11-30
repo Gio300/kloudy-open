@@ -8,7 +8,9 @@ export function nativeShell(){
  if(process.platform!=='win32'||!isAbsolute(process.env.SystemRoot??''))return unavailable();
  return join(process.env.SystemRoot,'System32','WindowsPowerShell','v1.0','powershell.exe');
 }
-const nativeEnv=()=>({...process.env,PSModulePath:join(process.env.SystemRoot,'System32','WindowsPowerShell','v1.0','Modules')});
+// Windows environment names are case-insensitive; Node selects only one casing.
+// Remove inherited aliases before setting the known inbox module directory.
+const nativeEnv=()=>({...Object.fromEntries(Object.entries(process.env).filter(([name])=>name.toLowerCase()!=='psmodulepath')),PSModulePath:join(process.env.SystemRoot,'System32','WindowsPowerShell','v1.0','Modules')});
 function protect(path,action,value,revision){
  const args=['-NoLogo','-NoProfile','-NonInteractive','-File',helper,'-Action',action,'-Path',path];
  if(revision)args.push('-ExpectedRevision',revision);

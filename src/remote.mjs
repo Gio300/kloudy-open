@@ -64,7 +64,7 @@ export async function serveRemote(options={}){
  const upstream=remote.getServerCapabilities(),capabilities={};
  if(upstream.tools||options.localAccount)capabilities.tools=options.localAccount||enabled&&upstream.tools.listChanged?{listChanged:true}:{};
  if(upstream.resources)capabilities.resources=enabled&&upstream.resources.listChanged?{listChanged:true}:{};
- const server=new Server({name:'kloudy',version:packageVersion},{capabilities,instructions:'Use Kloudy for discovery and data-only visual setup choices. Call the card tool explicitly for its UI. Hosts without Apps use named choices, sources and local assembly instructions. Existing authorization remains required for account actions.'});
+ const server=new Server({name:'kloudy',version:packageVersion},{capabilities,instructions:'Use Kloudy for discovery and data-only visual setup choices. Call the card tool explicitly for its UI. Hosts without Apps use named choices, sources and local assembly instructions. Existing authorization remains required for account actions.'+(typeof options.localAccount?.instructions==='function'?' '+options.localAccount.instructions():'')});
  function forward(client){
   if(capabilities.tools?.listChanged)client.setNotificationHandler(ToolListChangedNotificationSchema,()=>server.sendToolListChanged());
   if(capabilities.resources?.listChanged)client.setNotificationHandler(ResourceListChangedNotificationSchema,()=>server.sendResourceListChanged());
@@ -129,6 +129,6 @@ export async function serveRemote(options={}){
   server.setRequestHandler(ReadResourceRequestSchema,req=>invoke('readResource',req.params));
   server.setRequestHandler(ListResourceTemplatesRequestSchema,req=>invoke('listResourceTemplates',req.params));
  }
- server.onclose=()=>{closed=true;attachment?.close?.();void ready.catch(()=>{}).then(()=>remote.close());};
+ server.onclose=()=>{closed=true;options.localAccount?.close?.();attachment?.close?.();void ready.catch(()=>{}).then(()=>remote.close());};
  await server.connect(options.transport??new StdioServerTransport());return server;
 }

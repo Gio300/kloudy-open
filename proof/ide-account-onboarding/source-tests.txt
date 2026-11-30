@@ -1,0 +1,23 @@
+Γ£ö terminal signup and device login return only owner verification; completion is explicit status (2.1445ms)
+Γ£ö explicit local account switch drains the original action and never replays it under another identity (40.8065ms)
+Γ£ö account recovery tool stays discoverable when initialized upstream tools/list later fails (5.447ms)
+Γ£ö terminal pair accepts only a public website code and returns an unapproved match (0.5374ms)
+Γ£ö all six clients merge without losing other settings across Windows, macOS and Linux layouts (1263.4518ms)
+Γ£ö decline, malformed config, and an existing Kloudy entry never change a file (121.06ms)
+Γ£ö JSONC comments survive; a race during consent is preserved; key stays out of reports (184.5824ms)
+Γ£ö a clean home is a no-op; default consent never writes (20.0939ms)
+Γ£ö six Windows editor entries install the real managed MCP command with explicit per-editor consent (465.7542ms)
+Γ£ö public-to-account migration is explicit and refuses custom endpoint, headers and saved profile shapes (397.1144ms)
+Γ£ö CLI setup is offline guidance with no app launch or saved-profile writes (1742.982ms)
+Γ£ö actual MCP initialize/setup does not authorize, open or repeat; explicit signup retains existing approval contract (80.3997ms)
+Γ£ö a restarted saved bot remains selected and normal tool responses contain no onboarding promotion (18.2025ms)
+Γ£ö restarted bare MCP restores the exact selected saved bot; an owner profile is never sent as a bot bearer (93.3946ms)
+Γ£ö pending owner approval completes in native host without repeated model tool calls and updates tools only after verification (1025.1652ms)
+Γä╣ tests 15
+Γä╣ suites 0
+Γä╣ pass 15
+Γä╣ fail 0
+Γä╣ cancelled 0
+Γä╣ skipped 0
+Γä╣ todo 0
+Γä╣ duration_ms 3836.0604

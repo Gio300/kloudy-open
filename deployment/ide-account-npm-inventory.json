@@ -1,0 +1,270 @@
+{
+  "LICENSE": {
+    "sha256": "3ddf9be5c28fe27dad143a5dc76eea25222ad1dd68934a047064e56ed2fa40c5",
+    "bytes": 11560
+  },
+  "src/status-indicator.css": {
+    "sha256": "255388b0230e6a7d535ef8d3187dd31e4b3524c3d443e134a12990b779acfffc",
+    "bytes": 1328
+  },
+  "src/deployable-bots.json.gz": {
+    "sha256": "539e648413711908be3bcfb6c4be7aef268703dbd47985f73027e03bd01bb70f",
+    "bytes": 436543
+  },
+  "schemas/kloudy.deployable-bot.schema.json": {
+    "sha256": "8f3de3f08503ab137c6963c3ed1e15b11764afbe46d7e4162fc028ebe623a71e",
+    "bytes": 1866
+  },
+  "package.json": {
+    "sha256": "8d3f05e12a507249cdcc8fdd51bb018a6a7fc14ffbca969dfc9ddba2873d7e41",
+    "bytes": 2218
+  },
+  "src/reply-templates.json": {
+    "sha256": "a351634e314a0d7251dc1ee9d2d6081ce13cd68b18f459bd7bdf43d15b0442c1",
+    "bytes": 595
+  },
+  "schemas/sdf-document-0.2.schema.json": {
+    "sha256": "9964d9409d7043d201a59e85481377a7cf20996ce5320d13bd1935a284dec87c",
+    "bytes": 13937
+  },
+  "schemas/sdf-webpage-v1.schema.json": {
+    "sha256": "3ae98f465a9b3645d5a117feac546ac08121d91bef16169abf70bd8de2f75133",
+    "bytes": 3742
+  },
+  "AGENTS.md": {
+    "sha256": "f9840aca0d7813fc6d109b9ea02ceb845fc539d3663b532fda50508440dd902d",
+    "bytes": 10059
+  },
+  "MCP-DEFAULT.md": {
+    "sha256": "975ea6b9778b10d6d9abf7d9b6876bec88323e2357964e3a8dae0827e4b13101",
+    "bytes": 924
+  },
+  "README.md": {
+    "sha256": "2b88e735e2b66757dd816659505afa843f1c12fd71bf4ddfb2f6b14f6a595e96",
+    "bytes": 51544
+  },
+  "src/account-cli.mjs": {
+    "sha256": "572c1997b84231192670d23c7a41b40e6e171cb190249cd69cc29df1db927033",
+    "bytes": 8186
+  },
+  "src/account-host.mjs": {
+    "sha256": "03a5432e1322b868ca3470e4c3ea863e07e27332dd114e24665ef51832721b58",
+    "bytes": 9136
+  },
+  "src/account-mcp.mjs": {
+    "sha256": "10cc4ac2efadf549c93986552271fb213c008fbeaf57b0cd3b9409dac907f4d9",
+    "bytes": 2279
+  },
+  "src/account-session.mjs": {
+    "sha256": "72b9e855888b0de6b355d9d1e21a530d43c8efc90b99402b06e6d830b85f1764",
+    "bytes": 27666
+  },
+  "src/account-setup.mjs": {
+    "sha256": "7303444cb625b401072cb165cb9937bf7433cd2112b9777dd1bd3355464f968b",
+    "bytes": 3007
+  },
+  "src/account-store.mjs": {
+    "sha256": "5be546f4ed876198b533a25b1907a74159599ee206eda24e0d0affbde0f38970",
+    "bytes": 4994
+  },
+  "src/account-wait.mjs": {
+    "sha256": "8c258303a9f44fa4fad27d3e76b16c624924b08f1a2a3aa608650f5f773e8288",
+    "bytes": 1102
+  },
+  "src/activity.mjs": {
+    "sha256": "772b8a8bf452664ad4d15dfe2fbf7d6480ce67a99c6caa901b11e11563321ef6",
+    "bytes": 3005
+  },
+  "src/approval-ui.mjs": {
+    "sha256": "c6a739a35e5906b316e51892650c562118d10bfaa7cdd9d478c7683fc0ad8747",
+    "bytes": 640020
+  },
+  "src/approval.mjs": {
+    "sha256": "fd5aba6ab717be6743d4bf6cecc4fae7299d676d680fa78a4f796d86130080a4",
+    "bytes": 2798
+  },
+  "src/autoupdate.mjs": {
+    "sha256": "63a5aae28b50647f0a18f644fe88bb7a55cf8db5ac830bf730edaba71455e67f",
+    "bytes": 155
+  },
+  "src/bots.mjs": {
+    "sha256": "8832dd916d94e577d07a3f730b7a62d4f303dba84788ca1d14698c1e3cc13a35",
+    "bytes": 12473
+  },
+  "src/chooser-link.mjs": {
+    "sha256": "0349477ae98e3e443e6f42def5abd5cd1b039fdc4ebea261d06da79a2c8cfe13",
+    "bytes": 2664
+  },
+  "src/client.mjs": {
+    "sha256": "a51d66ff34c01c7ecf7ee54048b197d8d32274660445159649fd6ebc0cecb2fc",
+    "bytes": 10625
+  },
+  "src/connect-card.mjs": {
+    "sha256": "434a5d1e4da0df811e09e84a5152a5aef53d16dd3376dbd03fab856aa07ecf34",
+    "bytes": 3406
+  },
+  "src/connect-ui.mjs": {
+    "sha256": "6b7702bbbae3b02e89f91ca94f6e2e39ba7c222a35013e2bcec4b3dd808a5571",
+    "bytes": 1380428
+  },
+  "src/connection.mjs": {
+    "sha256": "450a898eadba134647c0740d728a91d83151b8e86def7785eb05d4c398a2f6d2",
+    "bytes": 2249
+  },
+  "src/conversation.mjs": {
+    "sha256": "0ed181514b32b3f4e4f6b7a254a85882e59db626098805ccfb2b1f24d3245fae",
+    "bytes": 8996
+  },
+  "src/device-account.mjs": {
+    "sha256": "ec4c3044ec37a0bec1e2a47eab09bd60f29bcd90cdc9b9dcd715770216d48032",
+    "bytes": 3632
+  },
+  "src/editor-install.mjs": {
+    "sha256": "8bc53c5b7f3f298bb69c9e2188fc42690547132a1005f3084fb60d0ef87cd658",
+    "bytes": 7440
+  },
+  "bin/entry.mjs": {
+    "sha256": "267ecf5a95c55d72d33f41eb33d8898b8507341c1a441e1d94244a0b82f0507e",
+    "bytes": 6682
+  },
+  "src/feedback.mjs": {
+    "sha256": "273bdecadbee9f3f1bf6b4879356c9c2e57f5ffbb864de51fd58049fb97328c3",
+    "bytes": 6762
+  },
+  "src/host-interface.mjs": {
+    "sha256": "99ba9251b9584d5c84da9f3958942a966a740f668b4963a1085ece49ebb02081",
+    "bytes": 1170
+  },
+  "src/hosted.mjs": {
+    "sha256": "0ec53143b3cfd824552e6392b2a1850edcc801f20a3abf15620a46fe672967ec",
+    "bytes": 8786
+  },
+  "src/httpk.mjs": {
+    "sha256": "033528b37c02b3a9c23ec011a92cbaf0add2a25d5dfad68934b53cc3497e8f75",
+    "bytes": 10900
+  },
+  "src/install.mjs": {
+    "sha256": "2cc1a99ce8371555265a38cf1f68d6207658a52f148abc96a75baf52ab4612e6",
+    "bytes": 5863
+  },
+  "src/introduce.mjs": {
+    "sha256": "066b17f5b540aa62b203951cf0b48a5a3afaf700d218549b46ed1d8846ce9787",
+    "bytes": 5943
+  },
+  "bin/kloudy.mjs": {
+    "sha256": "636090f4900dd79ffeb30e80498034509304209d084120d7868eb3a617e1ebdf",
+    "bytes": 10635
+  },
+  "src/mcp.mjs": {
+    "sha256": "e44fb5d83689b94bc332115aafe9de188680877e712f3712a6de1ed89ef5a862",
+    "bytes": 11828
+  },
+  "src/modalities.mjs": {
+    "sha256": "d1bc21ae8243e196003f2cf7516b33454dcd07cd7b087dd0e1d8a4eed34445e4",
+    "bytes": 1500
+  },
+  "src/models.mjs": {
+    "sha256": "e0ba89d4d2d40cd7ad90b67e56f3ece0e255255feaaddee16641067b5444f5b7",
+    "bytes": 6093
+  },
+  "src/preferences-card.mjs": {
+    "sha256": "b989de38c0d4fa459759a9f891c03c999e21ef50beff8e0fe38f8a5c74d9ecfa",
+    "bytes": 2776
+  },
+  "src/preferences-ui.mjs": {
+    "sha256": "6fe068f8dd08964dae7f7959338e292d35776d411643e2ff897876dc2a7ae08d",
+    "bytes": 691581
+  },
+  "src/product-actions.mjs": {
+    "sha256": "2cce60b9f7f66917fb1abe0f09537176a494a644133591526ed3cb2921160761",
+    "bytes": 1887
+  },
+  "src/public.mjs": {
+    "sha256": "d9ac38f4e8e953d0a82013a03946f982c015e133bf44c30a8f37bfb26fae7cac",
+    "bytes": 4185
+  },
+  "src/query.mjs": {
+    "sha256": "7a77875d02ab13726e3c16410a149a9848edc20690ac4308da26b89e4134b62e",
+    "bytes": 4128
+  },
+  "src/recommend.mjs": {
+    "sha256": "8e4fea689f88e793d7f76822927f7c9656bdeb0f405fc099143a5ca146734d6b",
+    "bytes": 32965
+  },
+  "src/remote.mjs": {
+    "sha256": "b41cb3d80ab0caf83f6dec61b8928087eee9e61bfd2274914f6b20471a4b9368",
+    "bytes": 13617
+  },
+  "src/replies.mjs": {
+    "sha256": "55dc6256af5ff3732cf76be781f21104f83a994411f59884948cc0cf113a1526",
+    "bytes": 618
+  },
+  "src/rooms.mjs": {
+    "sha256": "2ba77c4ca9804c4be074e9e89864ad3af7d86ba61bf7c5fd54f8559b5433a33e",
+    "bytes": 7840
+  },
+  "src/sample-actions.mjs": {
+    "sha256": "959bb6eb16c1de48a3c05b504c496ad306b06164391be22fc25a00b76c764347",
+    "bytes": 5079
+  },
+  "src/sample-card.mjs": {
+    "sha256": "4e830b30989247a632af29d0fe2e4b49627d1416cad82b002cb81f05aac0e698",
+    "bytes": 2895
+  },
+  "src/sample-cards.mjs": {
+    "sha256": "df4c54a966823cd8cae34e1864fa7f6df86419e4f90ead222f9faa9ddea50c09",
+    "bytes": 5912
+  },
+  "src/sample-ui.mjs": {
+    "sha256": "7d406d8c74ea48bfc7dd94bb627b7b6ace161dcb307f3a2d9cfece2a1ea18b5d",
+    "bytes": 692348
+  },
+  "src/scores.mjs": {
+    "sha256": "383ae23ec55ad74ed7fa350b098f0e95f39c622030e90a2f53c8dc247b2e421e",
+    "bytes": 3014
+  },
+  "src/sdf-budget.mjs": {
+    "sha256": "bf2eec49a41f5351ea0d623a78924eadc408ea72a4488fc64ec43ff8653013d0",
+    "bytes": 1398
+  },
+  "src/sdf.mjs": {
+    "sha256": "e310ff2f7ce9a4c5eab26e26561dc51c8d904721d2fb477cd7d079988d6c41ab",
+    "bytes": 1038
+  },
+  "src/starter.mjs": {
+    "sha256": "66f53f2ea940b1760f057a82409c8e91de3a8437508d9a3b4f90018a88a138a9",
+    "bytes": 3960
+  },
+  "src/strings.mjs": {
+    "sha256": "d1e1f2c0fd388c5a46507bdacf6d1b1a69c912f5dc4821d3ec4964eb8ad8cd64",
+    "bytes": 7742
+  },
+  "src/team-cli.mjs": {
+    "sha256": "d91f92f526022fc3e638bb95b59e470b057e37360b0f40b6a910f49deea24bb9",
+    "bytes": 5983
+  },
+  "src/terminal-status.mjs": {
+    "sha256": "5e4a84a48b7417726baf44234f0ef05b97ed787ad39e2e7dd8daf03bc7f876d5",
+    "bytes": 811
+  },
+  "src/website-return.mjs": {
+    "sha256": "7a6fff9d0f8297580441fae676462c811c524cb98abe75cd5d1826f501e71e92",
+    "bytes": 5722
+  },
+  "src/welcome.mjs": {
+    "sha256": "05676fa77e8fe0f2187dcda77a534bce0ad15e26f67a8ac1295b25c7d12d7598",
+    "bytes": 563
+  },
+  "src/wrap.mjs": {
+    "sha256": "176f526928ec5c702f136b81b47e9cf8e2f448a0a4da2b904dded72df0c47f8e",
+    "bytes": 4444
+  },
+  "src/account-protected-state.ps1": {
+    "sha256": "75bd1365505603eb68ac46c9d21867646ef0ec79b3755267212202cf08f76da4",
+    "bytes": 5631
+  },
+  "schemas/SDF-LICENSE.txt": {
+    "sha256": "8c685657ff7ba6f4c748be3a1a3ce540b031e372057c7c6e7bfe954963957288",
+    "bytes": 1091
+  }
+}

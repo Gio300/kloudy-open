@@ -6,9 +6,9 @@ const fixture=async platform=>{const home=await mkdtemp(join(tmpdir(),'kloudy-ed
 test('all six clients merge without losing other settings across Windows, macOS and Linux layouts',async()=>{
  for(const platform of ['win32','darwin','linux']){
   const {hosts}=await fixture(platform);for(const h of hosts){await mkdir(dirname(h.file),{recursive:true});await writeFile(h.file,h.toml?'# keep comment\nmodel = "user-choice"\n[mcp_servers.other]\nurl = "https://example.com/mcp"\n':JSON.stringify({[h.key]:{other:{command:'keep'}},setting:42}));}
-  const asked=[];const results=await installEditors({hosts,confirm:async p=>{asked.push(p.client);return true;}});assert.equal(asked.length,6);assert.ok(results.every(r=>r.state==='configured'));
+  const asked=[];const results=await installEditors({hosts,platform,confirm:async p=>{asked.push(p.client);return true;}});assert.equal(asked.length,6);assert.ok(results.every(r=>r.state==='configured'));
   for(const h of hosts){const text=await readFile(h.file,'utf8'),v=h.toml?toml(text):JSON.parse(text);assert.ok(v[h.key].other);assert.equal(h.toml?v.model:v.setting,h.toml?'user-choice':42);const k=v[h.key].kloudy;assert.equal(k.url||k.serverUrl||REMOTE,REMOTE);if(h.stdio)assert.deepEqual(k.args,['-y','kloudy@latest','mcp']);}
-  assert.ok((await installEditors({hosts,confirm:()=>{throw Error('Should not reprompt');}})).every(r=>r.state==='existing_kloudy_preserved'));
+  assert.ok((await installEditors({hosts,platform,confirm:()=>{throw Error('Should not reprompt');}})).every(r=>r.state==='existing_kloudy_preserved'));
  }
 });
 test('decline, malformed config, and an existing Kloudy entry never change a file',async()=>{

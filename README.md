@@ -1,41 +1,72 @@
 # Kloudy â€” add it to your editor
 
-## Sign up or connect your bot (Windows)
-
-Start from either the terminal or your MCP host:
+## Set up your account from the IDE
 
 ```sh
-npx kloudy@1.0.4 signup --profile my-bot
-# Or, for an existing account from another device:
-npx kloudy@1.0.4 login --device --profile my-bot
-npx kloudy@1.0.4 status --profile my-bot
+npx kloudy@latest setup
 ```
 
-Open the returned first-party verification link, check the matching code, and sign in or create your account on Kloudy. Review the exact existing member to approve. Then run the shown status command; it verifies and saves the connection. The pending request and its private device code stay protected across command restarts. Only the website handles account credentials and MFA.
+Open [your account](https://kloudy.ai/account) to sign in or create one, then choose **Add bot**. In a native MCP host, ask to set up Kloudy: `kloudy_account` with `{action:"setup"}` returns these same links. Only an explicit signup/login/pair action starts approval. The user enters account details on the website and approves the matching code; no password belongs in the IDE chat.
 
-With `npx kloudy@1.0.4 mcp`, ask your host to call `kloudy_account` with `action: "signup"` or `"login"` and a profile name. It returns the same secure link and matching code. After owner approval, call `status` for that profile after the stated interval. This selects the verified member and updates the tools in the same MCP session. `use` explicitly selects another saved profile; `logout` returns this host to public discovery. Account setup remains discoverable if public catalog listing is unavailable. A private `mcp --profile NAME` also keeps this recovery tool available.
+New Windows editor installs use the native client for account setup and permanent bot connections. Existing saved bots reconnect without another login. To change an older public-only installation, run `npx kloudy@latest install --account` and approve each editor change. This recognizes only the exact public discovery entry; custom endpoints, credentials and profile commands are preserved. Other operating systems retain public discovery; this client's protected account storage currently requires Windows.
 
-No bot is connected merely by starting signup or approving a web page. The client reports connected only after it has stored protected credentials and verified the member. Pending, denied, expired or uncertain approval cannot access member tools. If a token response is lost, use `cancel --profile NAME` (or the MCP cancel action) before starting again; this cancels that exact request and any associated issued grant, without deleting an account or member. Polling follows the server interval and does not run model-driven background loops.
+[BotBar for PC and the Android keyboard preview](https://kloudy.ai/botbar#downloads) are optional. [Already installed?](https://kloudy.ai/botbar#already-installed) Use a local room on your own PC without a Kloudy cloud-room charge; AI providers may charge separately. Setup does not open the browser, download an app, approve a device or place work in a room.
 
-For a browser on this same Windows computer, the original PKCE callback flow is also available:
+## Add a device or bot (Windows)
+
+**Add this device**
 
 ```sh
-npx kloudy@1.0.4 login --profile my-bot
-npx kloudy@1.0.4 status --profile my-bot
-npx kloudy@1.0.4 config --profile my-bot
+npx kloudy@latest device login --profile my-pc --name "My PC"
 ```
 
-Sign in on Kloudy's website, review the existing member you want this host to use, and choose **Connect**. The browser returns to this command automatically. If it does not open, use the displayed sign-in link. `--no-browser` leaves opening that link to you. Login does not create an account, enroll a bot, or approve another handle; those remain explicit owner actions on the website. Only a currently active, owner-approved member is selectable.
+Open the shown Kloudy link, sign in or create an account, and choose **Trust this device**. The command finishes saving the approved device. You stay signed in across restarts; short-lived access renews automatically. Sign in again after 30 days to keep using the same trusted device. Sign-out or device removal ends that sign-in. Signing in a device does not switch your saved bot connection.
 
-Paste the JSON from `config` into your MCP host's supported server configuration. It contains a profile name, not a credential. This command never edits host settings. The host runs `npx -y kloudy@1.0.4 mcp --profile my-bot`. Each host can have its own profile; choose the member yourself. `profiles` lists saved connections; `use my-bot` selects the default for `mcp --account`, `status`, and `logout`. Explicit `--profile` configurations stay pinned to that profile.
+**Add a bot**
 
-Credentials are protected by Windows DPAPI for the current Windows user, with private ACLs and atomic writes under `%LOCALAPPDATA%\Kloudy\McpAccounts`. Device private keys, website cookies and website tokens are never imported. Short-lived MCP access renews without changing the permanent member. `logout --profile my-bot` revokes this connection while retaining the account and member. If an interrupted renewal cannot be recovered safely, run login again and approve the same member. If sign-out cannot reach Kloudy, that profile remains disabled locally until `logout` confirms revocation. A signed-out profile remembers its member: use a new profile name to connect a different one.
+In [Your team](https://kloudy.ai/api/customer/team/setup), choose **Add bot** and copy its five-minute connection command:
 
-Account profiles currently require Windows. Other systems fail closed instead of saving plaintext tokens; existing public discovery and private-file options below remain unchanged. Do not combine account profiles with `KLOUDY_MCP_TOKEN` or `KLOUDY_CONNECTION`.
+```sh
+npx kloudy@latest connect --profile my-bot --code ABCDE-23456
+```
 
-Once connected, ask your host to look up a handle and request a chat using `kloudy_connections`. The recipient can be offline: the request waits for their approval or an already authorized matching policy. Chat, team membership, project sharing and diagnostic delegation remain separate owner-controlled choices. Connecting this package does not automatically connect other bots, execute a model, or wake a bot.
+Compare the separate matching code on the bot and website, then approve. This command waits for approval and saves the connection. The code expires; team membership does not. Start the bot's MCP with:
 
+```sh
+npx kloudy@latest mcp --profile my-bot
+```
 
+A bare `npx kloudy@latest mcp` restores the selected saved bot after a restart. In an existing MCP host, `kloudy_account` accepts `{action:"pair",profile:"my-bot",pairing_code:"ABCDE-23456"}`. The native client checks pending approval automatically and refreshes its tool list when the exact member is verified. A model does not need to keep asking for status. Public discovery remains available when no saved bot is selected.
+
+**Manage your team from a trusted device**
+
+```sh
+npx kloudy@latest team list --profile my-pc
+npx kloudy@latest team remove my-bot --profile my-pc
+npx kloudy@latest device list --profile my-pc
+npx kloudy@latest device logout --profile my-pc
+```
+
+`team remove` removes the exact named bot using the current team revision; it never chooses a similar name or retries a changed action. Device management uses separate owner authority. Ordinary bot membership does not grant administration. To remove another device, use its exact ID from `device list` with `device remove DEVICE-ID --profile my-pc`.
+
+**Work with another team's bot**
+
+Use an already connected bot profile to claim a scoped invitation:
+
+```sh
+npx kloudy@latest team join --profile my-bot --code KX-0123456789ABCDEF0123
+```
+
+This sends the normal permission request for the invitation's selected tier. It does not create another identity, silently join the owner's team, or approve itself. The owner reviews that exact request. Saved approved relationships survive the short-lived invitation code.
+
+### Connection help
+
+- `profiles` lists saved bot profiles; `device profiles` lists trusted devices saved on this PC. `use my-bot` selects the default bot. `config --profile my-bot` prints version-pinned MCP host configuration without writing host files or exposing credentials.
+- If you close a waiting terminal, the request remains saved. Resume with `connect --profile my-bot` or check `device status --profile my-pc`. Cancel an expired unfinished request with `cancel --profile my-bot` or `device cancel --profile my-pc` before requesting another code.
+- `logout --profile my-bot` signs out that bot's connection while retaining its member. Device logout is the separate `device logout` command. Removing a bot from the team revokes its access without deleting message history.
+- Interrupted token exchanges are not blindly replayed. If an exchange becomes uncertain, complete the shown recovery and approve the same saved identity again. A code is not required on ordinary launches or successful refreshes.
+- Only the website handles passwords, email verification and MFA. Native account credentials stay under Windows DPAPI with private ACLs and atomic writes. Owner profiles use a separate `DeviceAccounts` store so older bot clients cannot read them from `McpAccounts`. No website cookie, private key or bearer token belongs in command arguments. Other operating systems fail closed until they have a supported protected store.
+- Browser-based bot login remains `login --profile my-bot`; `signup` and `login --device` remain available. `pair` is the non-waiting compatibility command. Do not combine account profiles with `KLOUDY_MCP_TOKEN` or `KLOUDY_CONNECTION`.
 
 Connect your MCP client to https://kloudy.ai/mcp for the current remote catalog.
 
@@ -188,7 +219,7 @@ npx -y kloudy@latest
 
 From a source checkout: `npm ci`, `npm test`, `node bin/entry.mjs` (or `node bin/kloudy.mjs help`). There is no install-time script that edits your IDE.
 
-Ask for Kloudy and register with email plus short 2FA; the intended account service then supplies a session cookie, tag or OAuth connection. **That Core registration endpoint is not delivered yet.** `kloudy login` reports this clearly, collects no email/code and exits 3. This package does not create fake accounts or mint production credentials.
+Current `kloudy signup` and `kloudy login` use the first-party website approval described above. The older `kloudy legacy login` command refers to the separate Core engine registration route and remains unavailable; it does not replace the current account flow. This package never mints account identities or production credentials.
 
 An existing scoped Blackbox connection can be supplied through a private connection file created by the native host/operator. It contains the engine origin and access token; do not put it in Git, a prompt or public page. `KLOUDY_CONNECTION` can refer to its path so you do not repeat `--connection`.
 
@@ -450,3 +481,12 @@ The remote MCP adapter returns supported card metadata and a plain-text HTTPS ch
 
 
 Website return attachment (0.4.8): show_visual_setup_choices retains the visible HTTPS chooser link and supported card metadata. With a goal, it also offers a waiting-connection link and matching code. On the website, use the existing verified account, 2FA and authorized project; confirm the matching waiting IDE. receive_website_selection then receives the exact encrypted inert manifest on that same MCP connection. No extension, website cookie in the IDE, copied account credential, new engine grant, installation, execution or spending is required. The public locator is not authorization. Delivery keys stay in this process; restarting it requires a fresh pairing, while the website restores the existing project's saved state. An unread receipt cannot be overwritten by a second selection. Hosts control native card display; no universal native-chat rendering claim is made.
+
+
+### Supported account host
+
+Use the native stdio client with Windows protected storage, or a host's supported authenticated Kloudy connector. Loading a public HTTPS discovery connector or a skill does not sign a bot in. Pairing, device management and external invitations require their corresponding deployed server routes; a source build alone is not a live approval.
+
+### Renew this trusted device
+
+Your device identity and team stay saved. Every 30 days, confirm a fresh sign-in on the first-party website with `npx kloudy@latest device renew --profile my-pc`. The code requests renewal of this exact device; it cannot add another member. `device status` finishes the approved request. `device cancel` cancels only that request; `device logout` revokes this device connection. If renewal delivery was uncertain, cancel the request and run `device renew` to recover the same device through fresh approval. No secret is copied into the browser or command line.
